@@ -40,8 +40,8 @@
     <h2>Behavior of a function</h2>
 
     Each function is passed an array of arguments
-    (as a <tt>edj_t</tt> with -&gt;type=EDJ_ARRAY), and returns
-    a <tt>edj_t</tt> result.
+    (as an <tt>edj_t</tt> with -&gt;type=EDJ_ARRAY), and returns
+    an <tt>edj_t</tt> result.
     Here's a quick example:
     <pre>
 	/* This is C code, not edj script.  It defines a function which returns
@@ -87,7 +87,7 @@
     </blockquote>
 
     <h2>Accessing parameters</h2>
-    The <var>args</var> parameter is a <tt>edj_t</tt> array.
+    The <var>args</var> parameter is an <tt>edj_t</tt> array.
     You can assume it will never be a deferred array.
     This means you can use <tt>args-&gt;first</tt> to find the first argument,
     <tt>args-&gt;first-&gt;next</tt> for the second, and so on.
@@ -113,10 +113,29 @@
     Each built-in function is always passed at least one argument.
     If the expression that invokes it doesn't explicitly pass an argument,
     then <tt>true</tt> will be assumed.
-    Thus, you can assume <tt>args-&gt;first</tt> is never NULL.
+    Thus, you can assume <tt>args-&gt;first</tt> is never a NULL pointer.
+    <p>
+    For <edj_t> arguments with -&gt;type==EDJ_NUMBER, you can extract the
+    C <tt>int</tt> or <tt>double</tt> value from it using <tt>edj_int()</tt>
+    or <tt>edj_double()</tt>, respectively.
+    <p>
+    For boolean <edj_t> arguments, you can use <tt>edj_is_true()</tt> test
+    whether is true or false.
+    This function is also smart enough to handle non-booleans that can be
+    treated as booleans in a boolean context.
+    For example, if a number value is passed where a boolean is expected,
+    <tt>edj_is_true()</tt> will treat 0 as false and non-0 as true.
+    <p>
+    For strings, no conversion function is necessary.
+    The text is stored in the -&gt;text member as a C string, complete with
+    a '\0' terminator.
+    <p>
+    For arrays or objects, see the
+    <a target="_PARENT" href="../index.html?a=The_edj_t_Structure">The edj_t Structure</a>
+    article.
 
     <h2>Returning a value</h2>
-    Each function returns a <tt>edj_t</tt> value.
+    Each function returns an <tt>edj_t</tt> value.
     <p>
     The value should be freshly allocated.
     You <em>cannot</em> reuse parts of the arguments in your return value,
@@ -142,7 +161,7 @@
     add data to it.
     For objects, the data that you add must be allocated via
     <tt>edj_key(key,value)</tt> where <var>key</var> is a simple C string,
-    and <var>value</var> is a <tt>edj_t</tt>.
+    and <var>value</var> is an <tt>edj_t</tt>.
     <pre>
 	edj_t *<var>array</var> = edj_array();
 	edj_append(<var>array</var>, edj_from_int(1));
@@ -173,18 +192,23 @@
     &mdash; an alphanumeric word followed by a colon,
     used to guide message translation.
 
+    <pre>
+        return edj_error_null(NULL, "hal9000:I'm sorry %s, but I can't let you do that.", "Dave");
+    </pre>
+
     <h2>Registering the function</h2>
 
     Once your C function is written and compiled (probably in a plugin),
     it must be registered to make edj aware of it.
     Functions are registered via the <tt>edj_calc_function_hook()</tt>
     function.
-    This is passed the function name, a string describing the parameters,
-    a string describing the return type, and a pointer to the C function.
+    This is passed the plugin name (or NULL if none), the function name,
+    a string describing the parameters, a string describing the return type,
+    and a pointer to the C function.
     The parameter and return type strings should ideally resemble TypeScript
     declarations, though they're basically just comments so it isn't critical.
     <pre>
-	edj_calc_function_hook("hrule", "width:number", "string", jfn_hrule);
+	edj_calc_function_hook("myplugin", "hrule", "width:number", "string", jfn_hrule);
     </pre>
 
     <h2>Aggregate functions</h2>
@@ -270,6 +294,7 @@
 
 	<em>/* ... and later, in some initialization code somewhere */</em>
 	edj_calc_aggregate_hook(
+		"myplugin",		<em>/* name of the plugin, or NULL if not in a plugin */</em>
 		"widest",		<em>/* name of the function in edj expressions */</em>
 		"s:str",		<em>/* arguments -- a single string each time */</em>
 		"str",			<em>/* return type is also a string */</em>
@@ -295,14 +320,14 @@
     its friends; when the <var>agdata</var> is no longer needed, if those
     bytes represent a non-NULL pointer then <tt>free()</tt> will automatically
     be called on that pointer, to free whatever it was pointing to.
-    The EDJFUNC_EDJFREE flag does the same, but assumes it is a <tt>edj_t</tt>
+    The EDJFUNC_EDJFREE flag does the same, but assumes it is an <tt>edj_t</tt>
     pointer which must be freed via <tt>edj_free()</tt>.
     If you use both flags together (via the bitwise-OR operator, |),
     then edj assumes the <var>agdata</var> starts with a pointer to
     call <tt>free()</tt> on followed by a pointer to call <tt>edj_free()</tt>
     on.
     The example above uses EDJFUNC_EDJFREE because the first field in the
-    <tt>agwidest_t</tt> data type is a <tt>edj_t</tt> pointer.
+    <tt>agwidest_t</tt> data type is an <tt>edj_t</tt> pointer.
     <p>
     Automatic freeing isn't just convenient; it's <em>necessary</em>.
     The final value function (<tt>jfn_widest()</tt> in the above example)
@@ -310,7 +335,7 @@
     called, depending on the edj expression it's used in.
     <p>
     The <tt>jfn_widest()</tt> function returns the longest string.
-    It <em>could have</em> returned a <tt>edj_copy()</tt> copy of the
+    It <em>could have</em> returned an <tt>edj_copy()</tt> copy of the
     string and then allowed EDJFUNC_EDJFREE to free the copy in the
     <var>agdata</var>, but it's more efficient to just return it directly
     and set the pointer in the <var>agdata</var> to NULL to prevent
