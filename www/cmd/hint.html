@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>hint</title>
+    <link rel="stylesheet" type="text/css" href="../edj.css">
+    <meta name="description" content="edj hint - Output a tiny description of edj">
+    <meta name="keywords" content="command, command reference, hint">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  </head>
+  <body>
+    <h1>hint - Output a tiny description of edj</h1>
+    <dl>
+      <dt>hint
+      <dd>
+      This outputs a tiny description of edj, including lists of some of
+      its more specialized/useful operators, functions, and commands.
+      The list is partially dependent on which plugins are currently loaded.
+      The hint is mostly intended to help new users run it interactively.
+    </dl>
+    <details open>
+      <summary>Examples</summary>
+
+      <div class="example">
+	<kbd>hint</kbd>
+	<samp>
+	  edj is a JSON tool with a query language that resembles JavaScript and SQL.<br/>
+	  <br/>
+	  Some good commands: help, set, explain, file, function, plugin, import<br/>
+	  Some good functions: common(), diff(), gap(), grep(), find()<br/>
+	  Some good operators: in, like, select, values, #, #=, @<br/>
+	  &lt;Ctrl-D&gt; exits. To disable this message, invoke with -Snofirsthint
+	</samp>
+	This example assumes the "help" plugin is loaded (which usually is,
+	for interactive work); otherwise "help" would not be included in the
+	list of good commands.
+	<p>
+	A user could invoke
+	<a target="_PARENT" href="../index.html?cmd=help/help">help</a>
+	on any of the commands, functions, or operators
+	to see more info about them.
+
+      </div>
+
+    </details>
+
+    <details>
+      <summary>Notes</summary>
+      <ul>
+
+        <li>There's a config.firsthint setting to control whether this gets
+            invoked/displayed when an interactive session is starting.
+            It is on by default, but invoking edj with "-Snofirsthint"
+            (with an uppercase "-S") will turn it off persistently.
+            You can still invoke it manually, or switch it back on later
+            via "-Sfirsthint".
+
+      </ul>
+    </details>
+
+    <details>
+      <summary>See Also</summary>
+      <table>
+        <tr><td><a target="_PARENT" href="../index.html?cmd=help/help">help</a></td><td>Interactive help</td></tr>
+      </table>
+    </details>
+
+  </body>
+</html>
