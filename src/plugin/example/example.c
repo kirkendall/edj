@@ -181,7 +181,7 @@ char *pluginexample()
 	edj_append(section, edj_key("example", settings));
 
 	/* Register the functions */
-	edj_calc_function_hook("arity",  "x:any, ...", "number", jfn_arity);
+	edj_calc_function_hook("example", "arity",  "x:any, ...", "number", jfn_arity);
 
 	/* Register the commands.  The first arg is the plugin name. */
 	jcn_example = edj_cmd_hook("example", "example", example_parse, example_run);

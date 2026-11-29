@@ -313,7 +313,7 @@ static edj_t *stdcurrent(const char *key)
  * "args" data will be freed when the last context layer is freed.  You may
  * also pass NULL as the "args" value to skip all that.
  */
-edjcontext_t *edj_context_std(edj_t *args)
+edjcontext_t *edj_context_std(void)
 {
 	edj_t	*base, *global, *vars, *consts, *thisdata;
 	edjcontext_t *context = NULL;
@@ -325,8 +325,8 @@ edjcontext_t *edj_context_std(edj_t *args)
 	 */
 	context = edj_context(context, edj_system, EDJ_CONTEXT_CONST|EDJ_CONTEXT_NOFREE);
 
-	/* Generate the data for the base context.  This is an object of the
-	 * form {global:{vars:{},consts:{},args:{},files:[],data:null}
+	/* Generate the data for the base context. This is an object of the form
+	 * {global:{vars:{},consts:{},argv:[],args:{},opt:{},files:[],data:null}
 	 */
 	base = edj_object();
 	global = edj_object();
@@ -334,9 +334,11 @@ edjcontext_t *edj_context_std(edj_t *args)
 	consts = edj_object();
 	edj_append(global, edj_key("vars", vars));
 	edj_append(global, edj_key("consts", consts));
-	if (args)
-		edj_append(global, edj_key("args", args));
+	edj_append(global, edj_key("argv", edj_array()));
+	edj_append(global, edj_key("args", edj_object()));
+	edj_append(global, edj_key("opt", edj_object()));
 	edj_append(global, edj_key("files", edj_array()));
+	edj_append(global, edj_key("argvNext", edj_from_int(0)));
 	edj_append(base, edj_key("global", global));
 
 	/* Create the base layer of the context */
@@ -377,12 +379,10 @@ edjcontext_t *edj_context_std(edj_t *args)
 	 */
 	context = edj_context(context, global, EDJ_CONTEXT_GLOBAL | EDJ_CONTEXT_NOFREE);
 
-	/* Create two or three more layers, exposing the contents of "vars"
-	 * and "consts", and maybe "args".  Again, we don't free it when this
+	/* Create two more layers, exposing the contents of "vars" and
+	 * "consts", and maybe "args".  Again, we don't free it when this
 	 * context is freed because they're defined in a lower layer.
 	 */
-	if (args)
-		context = edj_context(context, args, EDJ_CONTEXT_GLOBAL | EDJ_CONTEXT_CONST | EDJ_CONTEXT_NOFREE);
 	context = edj_context(context, consts, EDJ_CONTEXT_GLOBAL | EDJ_CONTEXT_CONST | EDJ_CONTEXT_NOFREE);
 	context = edj_context(context, vars, EDJ_CONTEXT_GLOBAL | EDJ_CONTEXT_VAR | EDJ_CONTEXT_NOFREE);
 

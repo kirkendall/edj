@@ -54,7 +54,8 @@ char *test(char *str, edj_t *names)
 	compiled = edj_debug_count;
 
         /* Evaluate it */
-        context = edj_context_std(edj_copy(names));
+        context = edj_context_std();
+        context = edj_context(context, edj_copy(names), EDJ_CONTEXT_GLOBAL|EDJ_CONTEXT_VAR);
         result = edj_calc(calc, context, NULL);
         resultstr = edj_serialize(result, NULL);
         edj_free(result);

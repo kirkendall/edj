@@ -649,7 +649,7 @@ char *plugincsv()
 	edj_append(section, edj_key("csv", settings));
 
 	/* Register the functions, table format, and parser */
-	edj_calc_aggregate_hook("writeCSV", "row:object, filename:string", "null", jfn_writeCSV, jag_writeCSV, sizeof(agcsv_t), EDJFUNC_FCLOSE|EDJFUNC_FREE);
+	edj_calc_aggregate_hook("csv", "writeCSV", "row:object, filename:string", "null", jfn_writeCSV, jag_writeCSV, sizeof(agcsv_t), EDJFUNC_FCLOSE|EDJFUNC_FREE);
 	edj_print_table_hook("csv", csvprint);
 	edj_parse_hook("csv", "csv", ".csv", "text/csv", csvtest, csvparse, csvupdate);
 

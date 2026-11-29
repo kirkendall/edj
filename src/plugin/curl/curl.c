@@ -960,14 +960,14 @@ char *plugincurl()
 	}
 
 	/* Register the functions */
-	edj_calc_function_hook("curlGet", "url:string, data?:string|object, ...", "string | any", jfn_curlGet);
-	edj_calc_function_hook("curlPost", "url:string, data:any, ...", "string | any", jfn_curlPost);
-	edj_calc_function_hook("curlOther", "verb:string, url:string, data?:any, ...", "string | any", jfn_curlOther);
-	edj_calc_function_hook("encodeURI",  "data:object|string|number|boolean", "string", jfn_encodeURI);
-	edj_calc_function_hook("encodeURIComponent",  "data:object|string|number|boolean", "string", jfn_encodeURIComponent);
-	edj_calc_function_hook("uuid",  "", "string", jfn_uuid);
-	edj_calc_function_hook("mime64",  "data:string", "string", jfn_mime64);
-	edj_calc_function_hook("unmime64",  "data:string, convertsion?:number", "string", jfn_unmime64);
+	edj_calc_function_hook("curl", "curlGet", "url:string, data?:string|object, ...", "string | any", jfn_curlGet);
+	edj_calc_function_hook("curl", "curlPost", "url:string, data:any, ...", "string | any", jfn_curlPost);
+	edj_calc_function_hook("curl", "curlOther", "verb:string, url:string, data?:any, ...", "string | any", jfn_curlOther);
+	edj_calc_function_hook("curl", "encodeURI",  "data:object|string|number|boolean", "string", jfn_encodeURI);
+	edj_calc_function_hook("curl", "encodeURIComponent",  "data:object|string|number|boolean", "string", jfn_encodeURIComponent);
+	edj_calc_function_hook("curl", "uuid",  "", "string", jfn_uuid);
+	edj_calc_function_hook("curl", "mime64",  "data:string", "string", jfn_mime64);
+	edj_calc_function_hook("curl", "unmime64",  "data:string, convertsion?:number", "string", jfn_unmime64);
 
 	/* Success */
 	return NULL;

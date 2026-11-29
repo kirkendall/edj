@@ -277,13 +277,14 @@ edjfunc_t *edj_calc_function_first(void)
  * the final result.
  */
 void edj_calc_aggregate_hook(
-	const char    *name,
-	const char	*args,
-	const char	*type,
-	edj_t *(*fn)(edj_t *args, void *agdata),
-	void   (*agfn)(edj_t *args, void *agdata),
-	size_t  agsize,
-	int	jfoptions)
+	const char *pluginname,
+	const char *name,
+	const char *args,
+	const char *type,
+	edj_t	   *(*fn)(edj_t *args, void *agdata),
+	void       (*agfn)(edj_t *args, void *agdata),
+	size_t     agsize,
+	int        jfoptions)
 {
 	edjfunc_t *f, *scan, *lag;
 
@@ -318,6 +319,7 @@ void edj_calc_aggregate_hook(
 	f->agfn = agfn;
 	f->agsize = agsize;
 	f->jfoptions = jfoptions;
+	f->pluginname = pluginname;
 	f->other = scan;
 	if (!lag)
 		funclist = f;
@@ -338,13 +340,14 @@ void edj_calc_aggregate_hook(
  * return type; these are basically just comments.
  */
 void edj_calc_function_hook(
-	const char    *name,
-	const char	*args,
-	const char	*type,
-	edj_t *(*fn)(edj_t *args, void *agdata))
+	const char *pluginname,
+	const char *name,
+	const char *args,
+	const char *type,
+	edj_t      *(*fn)(edj_t *args, void *agdata))
 {
 	/* This is just a simplified interface to the aggregate adder */
-	edj_calc_aggregate_hook(name, args, type, fn, NULL, 0, 0);
+	edj_calc_aggregate_hook(pluginname, name, args, type, fn, NULL, 0, 0);
 }
 
 /* This function is called automatically when the program terminates.  It

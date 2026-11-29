@@ -321,7 +321,7 @@ char *plugincache(void)
 	free(dir);
 
 	/* Register the cache() function */
-	edj_calc_function_hook("cache", "cache:string, index?:string|object, data?:any", ":any", jfn_cache);
+	edj_calc_function_hook("cache", "cache", "cache:string, index?:string|object, data?:any", ":any", jfn_cache);
 
 	/* Success! */
 	return NULL;

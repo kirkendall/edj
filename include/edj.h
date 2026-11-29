@@ -527,6 +527,7 @@ typedef struct edjfunc_s {
         int	jfoptions;
         struct edjcmd_s *user;
         edj_t	*userparams;
+        char	*pluginname;
 } edjfunc_t;
 #define EDJFUNC_EDJFREE 1	/* Call edj_free() on the agdata afterward */
 #define EDJFUNC_FREE 2		/* Call free() on the agdata afterward */
@@ -623,23 +624,25 @@ typedef struct edjcmd_s {
 /* Function declarations */
 edjfunc_t *edj_calc_function_first(void);
 void edj_calc_aggregate_hook(
-        const char    *name,
-        const char	*args,
-        const char	*type,
-        edj_t *(*fn)(edj_t *args, void *agdata),
-        void   (*agfn)(edj_t *args, void *agdata),
-        size_t  agsize,
-        int	jfoptions);
+	const char *pluginname,
+        const char *name,
+        const char *args,
+        const char *type,
+        edj_t	   *(*fn)(edj_t *args, void *agdata),
+        void 	   (*agfn)(edj_t *args, void *agdata),
+        size_t     agsize,
+        int	   jfoptions);
 void edj_calc_function_hook(
-	const char	*name,
-	const char	*args,
-	const char	*type,
+	const char *pluginname,
+	const char *name,
+	const char *args,
+	const char *type,
         edj_t *(*fn)(edj_t *args, void *agdata));
 int edj_calc_function_user(
-	char *name,
-	edj_t *params,
-	char *paramstr,
-	char *returntype,
+	char	*name,
+	edj_t	*params,
+	char	*paramstr,
+	char	*returntype,
 	edjcmd_t *cmd);
 edjfunc_t *edj_calc_function_by_name(const char *name);
 char *edj_calc_op_name(edjop_t op);
@@ -656,7 +659,7 @@ void edj_context_hook(edjcontext_t *(*addcontext)(edjcontext_t *context));
 edjcontext_t *edj_context_free(edjcontext_t *context);
 edjcontext_t *edj_context(edjcontext_t *context, edj_t *data, edjcontextflags_t flags);
 edjcontext_t *edj_context_insert(edjcontext_t **refcontext, edjcontextflags_t flags);
-edjcontext_t *edj_context_std(edj_t *data);
+edjcontext_t *edj_context_std(void);
 edj_t *edj_context_file(edjcontext_t *context, const char *filename, int writable, int *refcurrent);
 edjcontext_t *edj_context_func(edjcontext_t *context, edjfunc_t *fn, edj_t *args);
 edj_t *edj_context_by_key(edjcontext_t *context, const char *key, edjcontext_t **reflayer);

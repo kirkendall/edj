@@ -568,7 +568,9 @@ edj_t *edj_config_style(const char *name, edj_t **refstyles)
 
 	/* Find "config.styles" */
 	styles = edj_by_key(edj_config, "styles");
-	assert(styles != NULL && styles->type == EDJ_ARRAY);
+	if (!styles)
+		return NULL;
+	assert(styles->type == EDJ_ARRAY);
 
 	/* Scan for the requested style.  We don't use edj_by_key_value()
 	 * for this because we hope to avoid converting the name from (char *)

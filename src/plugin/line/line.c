@@ -153,6 +153,14 @@ static void line_repl(edjcontext_t *context)
 			free(result);
 		}
 
+		/* If the last line was incomplete, then output a
+		 * newline.
+		 */
+		if (edj_print_incomplete_line) {
+			putchar('\n');
+			edj_print_incomplete_line = 0;
+		}
+
 		/* If there's another fineline_t then let it run */
 		while (line_edit_fine) {
 			if (fineline_tty(line_edit_fine, "  1|")) {

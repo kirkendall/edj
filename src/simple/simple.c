@@ -8,7 +8,7 @@ int main(int argc, char **argv)
 	edjcontext_t *context;
 
 	/* Create a context */
-	context = edj_context_std(NULL);
+	context = edj_context_std();
 
 	/* Parse the first command-line argument as an edj command */
 	jc = edj_cmd_parse_string(argv[1]);
@@ -35,6 +35,7 @@ int main(int argc, char **argv)
 	}
 
 	/* Free the context */
-	edj_context_free(context);
+	while (context)
+		context = edj_context_free(context);
 	return 0;
 }
