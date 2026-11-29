@@ -10,5 +10,5 @@ thisdir: kwlist.js INTRO.html
 .ALWAYS kwlist.js:
 	sh scankeyword.sh
 
-INTRO.html: INTRO.html.template
+INTRO.html: INTRO.html.template a/SUMMARY.html
 	sh scan.sh

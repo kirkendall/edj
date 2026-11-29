@@ -170,13 +170,8 @@ console.log(namevalue[1] + "=" + namevalue[2]);
   <body>
     <div class="popup"></div>
     <table class="layout">
-      <colgroup>
-        <col style="width:10vw">
-        <col style="width:30vw">
-        <col style="width:59vw">
-      </colgroup>
       <tr id="top" style="height:4em;overflow:hidden;">
-        <td colspan="3" style="vertical-align:middle; text-align: center">
+        <td colspan="2" style="vertical-align:middle; text-align: center">
           <a class="button" style="float:left; margin:0;" href="index.html"><img src="edjlogo.gif" style="height:3.5em; display:block" alt="edj" /></a>
 	  <div style="float:right; padding-top: 1em;">
             <input type="search" name="search" autocomplete="off" placeholder="Search">
@@ -185,10 +180,10 @@ console.log(namevalue[1] + "=" + namevalue[2]);
 	</td>
       </tr>
       <tr id="content">
-        <td>
+        <td id="tdsidebar">
           <iframe id="sidebar" src="sidebar.html"></iframe>
         </td>
-        <td colspan="2">
+        <td>
           <iframe id="main" src="INTRO.html"></iframe>
         </td>
       </tr>

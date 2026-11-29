@@ -3,6 +3,7 @@ body {
 }
 table.layout {
 	border-collapse: collapse;
+	width: 100vw;
 }
 #top {
 	background-image: url(bannerbg-blurry.png);
@@ -17,6 +18,12 @@ table.layout {
 	height: calc(97vh - 5em);
 	max-height: calc(97vh - 5em);
 	overflow: auto;
+}
+#tdsidebar {
+	width: 10vw;
+}
+@media screen and (max-width:800px) {
+	#tdsidebar: { display:none; background-color: orange;}
 }
 a, a:visited {
 	color: black;

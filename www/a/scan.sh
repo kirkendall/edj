@@ -11,7 +11,7 @@ do
     then
 	sed -n "s/ *<h4 class=\"timestamp\">\([^<]*\)<.*/\1\t$i/p" $i
     fi
-done >> articles$$
+done >articles$$
 
 # Build the "SUMMARY.html" file, including summaries of the 3 newest articles
 sed '/@@@/,$d' SUMMARY.html.template >SUMMARY.html
