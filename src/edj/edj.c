@@ -305,7 +305,7 @@ int main(int argc, char **argv)
 	char	*val, *plugin;
 	int	anypersistent = 0;
 	int	anyfiles = 0;
-	int	firstscript = 0;
+	char	*firstscript = NULL;
 	int	pretty = 0;
 	int	opt;
 	int	exitcode = 0;
@@ -450,7 +450,7 @@ int main(int argc, char **argv)
 		}
 	}
 	if (interactive != 1 && optind < argc)
-		firstscript = isscript(argv[optind]);
+		firstscript = isscript(argv[optind]) ? argv[optind] : firstscript;
 	if (interactive == -1 && firstscript)
 		interactive = 0;
 	else if (interactive == -1)
@@ -628,8 +628,7 @@ int main(int argc, char **argv)
 	 * scan of command-line options because we need to know the context
 	 * while parsing -ccommand or -fscript options.
 	 */
-	args = edj_object();
-	context = edj_context_std(args);
+	context = edj_context_std();
 
 	/* Parse most remaining command-line flags.  In particular, we load
 	 * any scripts so that we can process the "plugin" commands they
@@ -794,7 +793,7 @@ int main(int argc, char **argv)
 	 * then parse it like a -fscript flag.
 	 */
 	if (firstscript) {
-		initcmd = edj_cmd_append(initcmd, edj_cmd_parse_file(argv[optind]), context);
+		initcmd = edj_cmd_append(initcmd, edj_cmd_parse_file(firstscript), context);
 		optind++;
 	}
 
@@ -809,44 +808,23 @@ int main(int argc, char **argv)
 	/* Set the formatting from the config */
 	edj_format_set(NULL, NULL);
 
-	/* Add any name=value parameters to the "args" object that we created
-	 * when we started the context.  Also, add any data files named on
-	 * the command line, via edj_context_file().
-	 */
+	/* Process any script options or name=value arguments */
+	optind = edjprog_getopt(firstscript, argc, argv, optind, context);
+	if (optind <= 0) {
+		exitcode = optind == 0 ? 0 : 1;
+		goto CleanExit;
+	}
+
+	/* Add any data files named on the command line to edj's "files" table */
 	for (i = optind; i < argc; i++) {
-		edj_t *tmp;
-
-		/* If it looks like a file, then add it to the list of files */
-		if (((strchr(argv[i], '.') && edj_file_new_type != '\0')
-		  || !strcmp(argv[i], "-")
-		  || 0 == access(argv[i], F_OK))
-		 && !isdirectory(argv[i])) {
-			/* If it doesn't exist and no -a/-o was given, fail */
-			if (strcmp(argv[i], "-") && 0 != access(argv[i], F_OK) && edj_file_new_type == '\0'){
-				perror(argv[i]);
-				exitcode = 1;
-				goto CleanExit;
-			}
-			edj_context_file(context, argv[i], allow_update, NULL);
-			anyfiles = 1;
-		} else {
-			/* In a name=value string, separate the name from the value */
-			val = strchr(argv[i], '=');
-			if (val)
-				*val++ = '\0';
-			else
-				val = "true";
-
-			/* Does the value look like JSON? */
-			if (strchr("{[\"-.0123456789", *val) /*}*/
-			 || !strcmp("true", val)
-			 || !strcmp("false", val)
-			 || !strcmp("null", val))
-				tmp = edj_parse_string(val);
-			else
-				tmp = edj_string(val, -1);
-			edj_append(args, edj_key(argv[i], tmp));
+		/* If it doesn't exist and no -a/-o was given, fail */
+		if (strcmp(argv[i], "-") && 0 != access(argv[i], R_OK) && edj_file_new_type == '\0'){
+			perror(argv[i]);
+			exitcode = 1;
+			goto CleanExit;
 		}
+		edj_context_file(context, argv[i], allow_update, NULL);
+		anyfiles = 1;
 	}
 
 	/* Start on the first file named on the command line, if any */

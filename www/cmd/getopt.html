@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>getopt</title>
+    <link rel="stylesheet" type="text/css" href="../edj.css">
+    <meta name="description" content="edj getopt - Specify a script's options">
+    <meta name="keywords" content="command, command reference, getopt">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  </head>
+  <body>
+    <h1>getopt - Specify a script's options</h1>
+    <dl>
+      <dt>getopt <var>-xvalue description</var>
+      <br/>getopt <var> --long-option=value description</var>
+      <br/>getopt <var> -xvalue --long-option=value description</var>
+      <br/>getopt [<var>version</var>] <var>copyright</var>
+      <br/>getopt [] <var>license</var>
+      <br/>getopt name=value</var>
+      <br/>getopt files</var>
+      <br/>getopt usage</var>
+      <br/>getopt version</var>
+      <dd>
+      This allows a script to specify the command-line options and other
+      arguments that it supports.
+      This is used to guide the parsing of command-line arguments, and also
+      to generate a "usage" message.
+      Most scripts that use this will want a whole cluster of <tt>getopt</tt>
+      commands, each one describing a single option or other argument.
+      <p>
+      Scripts don't have to use <tt>getopt</tt>.
+      If your script doesn't use <tt>getopt</tt>, then it won't accept any
+      options, but will accept <var>name</var>=<var>value</var> arguments
+      and data file names.
+
+      <h2>Specifying options</h2>
+      Each option can have a short form (hyphen and a single letter) and/or
+      a long form (double-hyphen with a spelled-out name).
+      If an option has both a long and short form, they should both be specified
+      in a single <tt>getopt</tt> command, with the short form first.
+      <p>
+      You can specify options as requiring a value.
+      For short options, this is denoted by putting extra text immediately
+      after the option's letter.
+      For long options, an "=" marks the end of the long option name and
+      the start of the extra text.
+      The text should be a tiny (one word, ideally) description of the value.
+      If it starts with "#", then the value is required to be a number;
+      otherwise it will be interpreted as a string.
+      For example, "<tt>getopt -w#width Limit the output width</tt>"
+      says that <tt>-w</tt> is a valid option, that it must be followed by
+      a value, and that value is a number.
+      <p>
+      If you don't specify a value, then no value is allowed or expected.
+      The option is boolean, and if it's given on the command line then
+      the corresponding value will be <tt>true</tt> if given on the command
+      line.
+
+      <h2>Specifying other arguments</h2>
+      The command "<tt>getopt name=value</tt>" indicates that the script will
+      accept named arguments.  The text "name=value" is literal; don't put
+      an actual name in the command.
+      <p>
+      The command "<tt>getopt files</tt>" indicates that any extra files are
+      intended to be 
+
+      <h2>Specifying the Version, Copyright, and License</h2>
+
+      You can declare your script's version number by passing it to
+      <tt>getopt</tt> in square brackets.
+      Any text after the closing bracket will be included as part of the
+      copyright and license text.
+      <p>
+      You can have multiple lines of copyright and licensing text by giving
+      multiple <tt>getopt</tt> commands with square brackets.
+      You can use an empty pair of brackets for all but the first line;
+      this won't affect the stored version number.
+
+      <h2>Testing</h2>
+      You can use "<tt>getopt usage</tt>" to output the usage message,
+      or "<tt>getopt version</tt>" to output the version/copyright/licence
+      message.
+      This is really only useful for demonstrating the results, as shown
+      in the examples below.
+
+      <h2>Accessing Arguments</h2>
+      When the script is executed, the command-line arguments are parsed and
+      the results are stored in a set of global consts.
+      <p>
+      The script can always access the whole command line in a global const
+      array named "argv".
+      The script name will be stored in <tt>argv[0]</tt>, and its arguments
+      arguments will be stored in elements after that.
+      Any arguments to the edj program itself (before the script name)
+      will be omitted from <tt>argv</tt>.
+      A global const number named "argvNext" stores the index into <tt>argv</tt>
+      of the first argument after any options or
+      <var>name</var>=<var>value</var> arguments.
+      <p>
+      Separately, any options that were given on the command line will be
+      stored in a global const object named "opt".
+      The name of the option (without leading "-" or "--") is used as the
+      member key.
+      Long option names often contain embedded hyphens
+      (as in <tt>--a-long-option</tt>),
+      in which case your script will need to enclose the name in quotes to
+      access it
+      (<tt>opt.`a-long-option`</tt> or <tt>opt."a-long-option"</tt>).
+      The value may be a boolean, string, or number.
+      Options that were specified via <tt>getopt</tt> but not used on the
+      command line will be omitted from "opt", so attempting to access
+      an unused option will return <tt>null</tt>.
+      In the case of booleans, this means you'll either get <tt>true</tt>
+      or <tt>null</tt>, but that works out well because when <tt>null</tt> is
+      used in a context where a boolean is expected, it's treated like
+      <tt>false</tt>.
+      <p>
+      If "name=value" was specified in a <tt>getopt</tt>, then any
+      <var>name</var>=<var>value</var> arguments will be stored in a
+      global const object named "args", using the <var>name</var> as the
+      member key.
+      If the value appears to be JSON then it will be parsed as JSON;
+      otherwise it will be stored as a string.
+      In particular, number and boolean values will be stored as numbers
+      and booleans.
+      <p>
+      After all options and possibly <var>name</var>=</var>value</var>
+      arguments have been parsed, any remaining arguments are either names
+      of data files or just plain text.
+      A global const number named "argvNext" stores the index into "argv"
+      of the values.
+      If "files" was specified in a <tt>getopt</tt> line, then they'll
+      also be loaded into a global const table named "files".
+
+    </dl>
+    <details open>
+      <summary>Examples</summary>
+
+      <div class="example">
+	<kbd>getopt -w#width	Define the width.;</kbd>
+	<kbd>getopt -h#height	Define the height.;</kbd>
+	<kbd>getopt -ccolor --color=color Define the color.;</kbd>
+	<kbd>getopt usage;</kbd>
+	<samp>
+	  Usage: noScript [options]<br/>
+	  &nbsp; -w#width&nbsp;&nbsp;Define the width.<br/>
+	  &nbsp; -h#height&nbsp;Define the height.<br/>
+	  &nbsp; -ccolor&nbsp;&nbsp;&nbsp;Define the color.<br/>
+	  &nbsp; --color=color
+	</samp>
+        This declares two number options and one string option (with both
+        a short and long name), and then outputs the usage message.
+        We're doing this outside of a script, so there is no script name
+        in the usage message.
+      </div>
+
+      <div class="example">
+        <kbd>argv[0]</kbd>
+	<samp>"ellipse"</samp>
+        <kbd>argv[1]</kbd>
+	<samp>"-w80"</samp>
+	<kbd>opt.w</kbd>
+	<samp>80</samp>
+	<kbd>opt.c</kbd>
+	<samp>"red"</samp>
+	Let's pretend the earlier <tt>getopt</tt> commands were part of a
+	script named "ellipse", and we invoked it by running
+	"<tt>ellipse&nbsp;-w80&nbsp;--color=red</tt>".
+	<tt>argv[1]</tt> contains the first argument, which is "-w80".
+	Additionally, the options were parsed and <tt>opt.w</tt> is set to
+	the width, as a number.
+	Since "-ccolor" and "--color=color" were declared in a single
+	<tt>getopt</tt>, they're the same option.
+	We passed a "<tt>--color=red</tt>" argument, and "red" got stored under
+	both of the option's names.
+      </div>
+
+      <div class="example">
+	<kbd>getopt [1.0.0] Copyright 2027 by Steve Kirkendall;</kbd>
+	<kbd>getopt Freely redistributable under the terms of the GNU General Public License v.3</kbd>
+	<kbd>getopt version</kbd>
+	<samp>
+	  noScript 1.0.0 Copyright 2027 by Steve Kirkendall<br/>
+	  Freely redistributable under the terms of the GNU General Public License v.3
+	</samp>
+	Here we define the version and copyright info.
+	Again, there is no script name since we're doing this is interactively.
+      </div>
+
+    </details>
+
+    <details>
+      <summary>Notes</summary>
+      <ul>
+
+        <li>The command name was chosen because C (and a few other languages)
+            have a getopt() function to help parse command line flags.
+            If a user is searching for edj's version of a getopt() function,
+            they'll find this command instead.
+            The command is different from C's getopt() function though &mdash;
+            once you declare the options, you don't need to loop through the
+            arguments because that's done automatically for you.
+
+        <li>If you pass "--help" to a script, its usage message will be output
+            and edj will terminate without running the script.
+            Similarly, "--version" will output the version message and quit.
+
+        <li>The <tt>getopt</tt> command is processed when it is parsed,
+            not at run-time.
+            Because of this, it doesn't really matter where you put the
+            <tt>getopt</tt> commands in your script.
+
+        <li>This is implemented in the "edj" program, not the library.
+
+      </ul>
+    </details>
+
+    <details>
+      <summary>See Also</summary>
+      <table>
+        <tr><td><a target="_PARENT" href="../index.html?a=Stand-Alone_Scripts">Standalone Scripts</a></td><td>Article about writing scripts that behave like programs</td></tr>
+      </table>
+    </details>
+
+  </body>
+</html>
