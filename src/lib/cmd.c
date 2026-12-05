@@ -1721,6 +1721,7 @@ static edjcmd_t *cmdfunc_parse(edjsrc_t *src, edjcmdout_t **referr, int flags)
 	edjcmd_t *body = NULL;
 	char	*returntype = NULL;;
 	edjfunc_t *func;
+	edjcmdname_t *cmd;
 
 	paren = *src;
 	paren.buf = NULL;
@@ -1844,6 +1845,13 @@ static edjcmd_t *cmdfunc_parse(edjsrc_t *src, edjcmdout_t **referr, int flags)
 		return NULL;
 	} else
 		body = NULL;
+
+	/* Detect attempts to redefine a built-in command */
+	if ((flags & EDJFUNC_COMMAND) != 0
+	 && (cmd = edj_cmd_by_name(fname)) != NULL) {
+		*referr = edj_cmd_error(src->str, "Can't redefine built-in command \"%s\"", cmd->name);
+		goto Error;
+	}
 
 	/* Define it! */
 	if (!*referr) {
