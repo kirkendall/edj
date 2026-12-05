@@ -128,7 +128,11 @@ static void skip(fineline_t *fine, edjsrc_t *src)
 {
 	size_t	len;
 
-	/* Skip whitespace */
+	/* Skip whitespace.  Although edj_cmd_parse_whitespace() normally
+	 * skips comments as though they were whitespace, we've set
+	 * src->nocomment=1 to prevent that because we want to explicitly
+	 * handle comments so we can style them appropriately.
+	 */
 CHECKSRC;
 	edj_cmd_parse_whitespace(src);
 CHECKSRC;
@@ -1054,7 +1058,7 @@ slog("\n----------------------------------------\n%s\n", fine->line);
 
 	/* Parse a series of commands */
 	skip(fine, src);
-	while (*src->str) {
+	while (*src->str && *src->str != '}') {
 		parse_command(&state, src);
 		skip(fine, src);
 	}
