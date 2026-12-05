@@ -34,31 +34,38 @@ static char *edjreadline(const char *prompt)
 	/* Read characters up to the next newline.  The tty is in "cooked"
 	 * mode, so the operating system itself will allow basic editing.
 	 */
-	bufsize = buflen = 0;
-	buf = NULL;
+	bufsize = 80;
+	buflen = 0;
+	buf = malloc(bufsize);
 	while ((ch = getchar()) != EOF && ch != '\n') {
-		if (buflen + 1 >= bufsize) {
+		if (buflen + 2 >= bufsize) {
 			bufsize += 100;
 			buf = realloc(buf, bufsize);
 		}
 		buf[buflen++] = (char)ch;
+	}
+	buf[buflen] = '\0';
+
+	/* Handle EOF specially -- return NULL instead of "" */
+	if (ch == EOF) {
+		free(buf);
+		buf = NULL;
 	}
 
 	/* Return the line */
 	return buf;
 }
 
-void interact(edjcontext_t **contextref, edjcmd_t *initcmds)
+void interact(edjcontext_t **contextref)
 {
 	char	*expr;
 	edjcmd_t *jc;
 	edjcmdout_t *result;
 
-	/* Run the initcmds once.  (Not once for each file.) */
-	result = edj_cmd_run(initcmds, contextref);
-	free(result);
-
-	/* Maybe run a "hint" command too */
+	/* Maybe run a "hint" command.  If we're using a plugin with a special
+	 * environment, such as ncurses for -lscreen, then it should already
+	 * be loaded and initialized.
+	 */
 	if (edj_is_true(edj_by_key(edj_config, "firsthint"))) {
 		jc = edj_cmd_parse_string("hint");
 		result = edj_cmd_run(jc, contextref);
