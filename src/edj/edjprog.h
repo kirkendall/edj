@@ -3,7 +3,7 @@
 extern int interactive;
 extern edjcontext_t *context;
 
-void interact(edjcontext_t **contextref, edjcmd_t *initcmd);
+void interact(edjcontext_t **contextref);
 void batch(edjcontext_t **contextref, edjcmd_t *initcmd);
 void edjcmds(void);
 char *save_config(void);
