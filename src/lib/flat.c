@@ -88,11 +88,6 @@ edj_t *edj_unroll(edj_t *table, edj_t *nestlist)
 	if (!table || (!edj_is_table(table) && table->type != EDJ_OBJECT))
 		return edj_array();
 
-#if 0
-	/* This won't work for deferred arrays */
-	edj_undefer(table);
-#endif
-
 	/* We want to treat the nest list as linked list of EDJ_STRINGs.
 	 * Probably it comes to us as a EDJ_ARRAY though; skip to the start
 	 * of the first element of the array.  Skip any non-strings.  If we
