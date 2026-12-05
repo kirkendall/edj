@@ -317,6 +317,12 @@ int main(int argc, char **argv)
 	(void)setlocale(LC_ALL, "");
 	(void)setlocale(LC_NUMERIC, "C");
 
+	/* Work around a quirk of GNU's implementation of getopt(3).
+	 * It normally shuffles argv[] elements to move all options to the
+	 * front, which would mean edj scripts couldn't take options themselves.
+	 * Bad!  Setting a POSIXLY_CORRECT environment variable fixes that.
+	 */
+	putenv("POSIXLY_CORRECT=y");
 
 	/* Detect "--version" */
 	if (argc >= 2 && !strcmp(argv[1], "--version")) {
@@ -449,13 +455,12 @@ int main(int argc, char **argv)
 			break;
 		}
 	}
-	if (interactive != 1 && optind < argc)
-		firstscript = isscript(argv[optind]) ? argv[optind] : firstscript;
+	if (optind < argc && isscript(argv[optind]))
+		firstscript = argv[optind++];
 	if (interactive == -1 && firstscript)
 		interactive = 0;
 	else if (interactive == -1)
 		interactive = 1;
-	optind = 1;
 
 	/* Set the runmode in edj_system to "interactive" or "batch" */
 	val = interactive ? "interactive" : "batch";
@@ -476,7 +481,7 @@ int main(int argc, char **argv)
 	}
 
 	/* Load the persistent plugins.  We have to do this before we process
-	 * any settings included in -Dplugin,settings flags.  Also load any
+	 * any settings included in -Lplugin,settings flags.  Also load any
 	 * -Fscript scripts, because they might load plugins too.
 	 */
 	if (interactive) {
@@ -523,6 +528,7 @@ int main(int argc, char **argv)
 	edj_free(omitscripts);
 
 	/* Parse persistent flags */
+	optind = 1;
 	while ((opt = getopt(argc, argv, OPTFLAGS)) >= 0) {
 		if (!strchr("FDLS", opt))
 			continue;
@@ -610,7 +616,6 @@ int main(int argc, char **argv)
 
 		}
 	}
-	optind = 1;
 
 	/* If any persistent settings were changed, save the config */
 	if (anypersistent)
@@ -634,6 +639,7 @@ int main(int argc, char **argv)
 	 * any scripts so that we can process the "plugin" commands they
 	 * contain, so ALL plugins will be loaded.
 	 */
+	optind = 1;
 	while ((opt = getopt(argc, argv, OPTFLAGS)) >= 0) {
 		switch (opt) {
 		case 'r':
@@ -815,7 +821,7 @@ int main(int argc, char **argv)
 		goto CleanExit;
 	}
 
-	/* Add any data files named on the command line to edj's "files" table */
+	/* Add any data files named on the command line to the "files" table */
 	for (i = optind; i < argc; i++) {
 		/* If it doesn't exist and no -a/-o was given, fail */
 		if (strcmp(argv[i], "-") && 0 != access(argv[i], R_OK) && edj_file_new_type == '\0'){
@@ -857,20 +863,25 @@ int main(int argc, char **argv)
 	if (!interactive && !anyfiles && !isatty(0))
 		edj_context_file(context, "-", 1, NULL);
 
-	/* Run any -Fscript scripts now, if interactive.  (For batch mode,
-	 * we'll run them later, separately for each data file.)
-	 */
+	/* Run any persistent -Fscript scripts now, if interactive.  */
 	if (interactive) {
 		edjprog_run(autocmd, &context);
 	}
 	edj_cmd_free(autocmd);
 
+
 	/* Start on the first file */
 	edj_context_file(context, NULL, 0, NULL);
 
+	/* For interactive, run an -fscript or -ccommand now, once, before the
+	 * first "edj:" prompt.
+	 */
+	if (interactive)
+		edjprog_run(initcmd, &context);
+
 	/* Do either the batch or interactive thing */
 	if (interactive)
-		interact(&context, initcmd);
+		interact(&context);
 	else
 		batch(&context, initcmd);
 
