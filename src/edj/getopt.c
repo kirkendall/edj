@@ -203,19 +203,23 @@ int edjprog_getopt(const char *script, int argc, char **argv, int next, edjconte
 	for (arg = next; arg < argc; arg++)
 		edj_append(edjargv, edj_string(argv[arg], -1));
 
-	/* Parse the script options */
-	for (arg = next; arg < argc && argv[arg][0] == '-'; arg++)
-	{
-		/* Some special options */
-		if (!strcmp(argv[arg], "--help") || !strcmp(argv[arg], "-?")) {
+	/* Some special options.  These should work even without a "getopt"
+	 * command specifying other options.
+	 */
+	if (next < argc) {
+		if (!strcmp(argv[next], "--help") || !strcmp(argv[next], "-?")) {
 			script_usage(NULL);
 			return 0;
 		}
-		if (!strcmp(argv[arg], "--version")) {
+		if (!strcmp(argv[next], "--version")) {
 			script_version();
 			return 0; 
 		}
+	}
 
+	/* Parse the script options */
+	for (arg = next; arg < argc && argv[arg][0] == '-'; arg++)
+	{
 		/* If double-hyphen, then it's a long option */
 		if (argv[arg][1] == '-') {
 			size_t len = wordlen(argv[arg] + 2, '=');
