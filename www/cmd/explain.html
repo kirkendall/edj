@@ -20,7 +20,7 @@
       If you don't specify a table via an expression, then it will use the
       default table and, for an added thrill, tell you where the default table
       is located.
-      A third option is to pass just an question mark, in which case it'll tell
+      A third option is to pass just a question mark, in which case it'll tell
       you where the default table is located but not describe it.
       <p>
       You don't have to dump all of the keys.
@@ -75,11 +75,11 @@
       <summary>Notes</summary>
       <ul>
 
-        <li>Scanning every element of every object (row) in the table can
+        <li>Scanning every element of every object (row) in a deferred table can
 	    take some time, so there's a "deferexplain" setting to let you
 	    control this.
 	    The default value is 100 so only the first 100 rows of a
-	    table are scanned, but you can use the
+	    deferred table are scanned, but you can use the
 	    <a target="_PARENT" href="../index.html?cmd=set">set</a>
 	    command to select some other limit.
 	    As a special case, setting it to 0 causes all rows to be scanned.
@@ -98,8 +98,8 @@
 	    MySQL has a handy "explain" command, and edj's <tt>explain</tt>
 	    command mimics it pretty well.
 	    Also, the command can locate and display the default table when
-	    invoked without any arguments; the <tt>explain()</tt> function
-	    can't do that.
+	    invoked without any arguments, and filter the result by
+	    partial name; the <tt>explain()</tt> function can't do that.
 
       </ul>
     </details>

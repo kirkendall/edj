@@ -57,6 +57,8 @@
 	<samp>Hello, world!</samp>
 	<kbd>echo(42)</kbd>
 	<samp>42<br/>null</samp>
+	<kbd>echo(2+2)</kbd>
+	<samp>4<br/>null</samp>
         First we define an "echo" command which prints its argument.
         Then we invoke it with the command-line arguments "Hello, world!"
         which are passed into it as a literal string, since we defined
@@ -69,6 +71,13 @@
         And again we follow that with a more normal function invocation
         just to show that this too is still truly a function.  The <tt>null</tt>
         that it returns is not suppressed when used as a normal expression.
+        (You could use the
+        <a target="_PARENT" href="../index.html?cmd=void">void</a>
+        command to suppress the <tt>null</tt> though.)
+        Interestingly, when used as a normal function, its argument <em>is</em>
+        an expression to be evaluated.
+        The "whole command line as literal text" thing only applies when it is
+        used as a command.
       </div>
 
     </details>
@@ -77,21 +86,40 @@
       <summary>Notes</summary>
       <ul>
 
-	<li>Just to be clear: Functions defined via
-	    <a target="_PARENT" href="../index.html?cmd=function">function</a>
-	    and functions defined via <tt>command</tt> share the same
-	    namespace.
+	<li>Because commands are just functions, they share the same namespace.
 	    You can't define a function <em>and</em> a command with the same name.
 
-        <li>The <a target="_PARENT" href="../index.html?cmd=function">function</a>
-	    command can describe functions, but the <tt>command</tt> command
-	    can't.
-	    Happily, you can use <tt>function</tt> to describe functions that
-	    were defined with <tt>command</tt>
+	<li>You can define recursive commands.
+	    As with recursive functions, you must first define it without a body
+	    just so the parser knows that it's a valid command/function.
+	    After that, you can define the command with its recursive body.
+	    Since commands without an argument list are parsed differently
+	    from commands with an argument list
+	    (all text as a single literal string, versus of a comma-delimited
+	    list of expressions to evaluate),
+	    it is important for the declaration and definition to both have
+	    argument lists or both <em>not</em> have them.
 	    <div class="example">
-	      <kbd>function echo</kbd>
-	      <samp>command echo</samp>
-	      Not much to say about "echo" except that it's a command.
+	      <kbd>command hanoi(disks,from="A",using="B",to="C");</kbd>
+	      <kbd>command hanoi(disks,from="A",using="B",to="C") {<br/>
+	      &nbsp;&nbsp;&nbsp;if (disks &gt; 1) hanoi disks-1, from, to, using;<br/>
+	      &nbsp;&nbsp;&nbsp;print "Move disk "+disks+" from "+from+" to "+to+"\n";<br/>
+	      &nbsp;&nbsp;&nbsp;if (disks &gt; 1) hanoi disks-1, using, from, to;<br/>
+	      }</kbd>
+	      <kbd>hanoi 3</kbd>
+	      <samp>Move disk 1 from A to C<br/>
+	      Move disk 2 from A to B<br/>
+	      Move disk 1 from C to B<br/>
+	      Move disk 3 from A to C<br/>
+	      Move disk 1 from B to A<br/>
+	      Move disk 2 from B to C<br/>
+	      Move disk 1 from A to C</samp>
+	      Here's an implementation of the classic Towers of Hanoi solver.
+	      First we declare the "hanoi" command with its argument list
+	      but no body, just so edj knows it's a valid command that
+	      evaluates its arguments.
+	      Then we define it with a body that includes recursive calls.
+	      Lastly we give it a test run.
 	    </div>
 
 	<li>Why not simply allow all functions to be used as commands?
@@ -120,6 +148,7 @@
       <table>
         <tr><td><a target="_PARENT" href="../index.html?cmd=function">function</a></td><td>The "normal" function definer.</td></tr>
         <tr><td><a target="_PARENT" href="../index.html?cmd=return">return</a></td><td>Used in functions to return a value.</td></tr>
+        <tr><td><a target="_PARENT" href="../index.html?cmd=void">void</a></td><td>Discard the value returned by an expression.</td></tr>
       </table>
     </details>
 

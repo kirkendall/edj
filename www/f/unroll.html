@@ -37,17 +37,36 @@
       of length one is often indistinguishable from a single object),
       and partly just for the sake of flexibility.
       It can be handy if you have nested objects that you wish weren't nested.
-      <p>
-      Normally, if a member that you're trying to unroll doesn't exist or
-      it's value isn't a a table or object, then the rest of the object is
-      still added to the result table but without the columns that the
-      unrolled member was supposed to provide.
-      You can change this behavior by adding a <tt>true</tt> value before
-      the member name in the <var>nestList</var>; this will make the incomplete
-      row be omitted instead.
     </dl>
     <details open>
       <summary>Examples</summary>
+
+      <div class="example">
+        <kbd>[{a:1,b:[{c:2,d:3},{c:4,d:5}]}].unroll("b")</kbd>
+        <samp>
+	  <table>
+	  <tr><th>a</th><th>c</th><th>d</th></tr>
+	  <tr><td>1</td><td>2</td><td>3</td></tr>
+	  <tr><td>1</td><td>4</td><td>5</td></tr>
+	  </table>
+        </samp>
+        Here we unroll "b", so each row of <tt>b</tt>'s value gets combined
+        with <tt>a</tt> from the outer table, resulting in rows with
+        <tt>a</tt>, <tt>c</tt>, and <tt>d</tt> columns.
+      </div>
+
+      <div class="example">
+        <kbd>[{a:1,b:{c:6,d:7}}].unroll("b")</kbd>
+        <samp>
+	  <table>
+	  <tr><th>a</th><th>c</th><th>d</th></tr>
+	  <tr><td>1</td><td>6</td><td>7</td></tr>
+	  </table>
+        </samp>
+        This is similar to the first example, except that <tt>b</tt>'s value
+        is a single object instead of an array of objects.
+        That works!
+      </div>
 
       <div class="example">
 	<kbd>customer.unroll(["purchaseOrder","lineItem"])</kbd>
