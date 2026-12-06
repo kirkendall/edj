@@ -335,31 +335,31 @@ char *pluginmath()
 	edj_t	*math;
 
 	/* Register the functions */
-	edj_calc_function_hook("math", "acos",  "n:number", "number", jfn_acos);
-	edj_calc_function_hook("math", "acosh", "n:number", "number", jfn_acosh);
-	edj_calc_function_hook("math", "asin",  "n:number", "number", jfn_asin);
-	edj_calc_function_hook("math", "asinh", "n:number", "number", jfn_asinh);
-	edj_calc_function_hook("math", "atan",  "n:number", "number", jfn_atan);
-	edj_calc_function_hook("math", "atanh", "n:number", "number", jfn_atanh);
-	edj_calc_function_hook("math", "cbrt",  "n:number", "number", jfn_cbrt);
-	edj_calc_function_hook("math", "ceil",  "n:number", "number", jfn_ceil);
-	edj_calc_function_hook("math", "cos",   "n:number", "number", jfn_cos);
-	edj_calc_function_hook("math", "cosh",  "n:number", "number", jfn_cosh);
-	edj_calc_function_hook("math", "exp",   "n:number", "number", jfn_exp);
-	edj_calc_function_hook("math", "floor", "n:number", "number", jfn_floor);
-	edj_calc_function_hook("math", "log",   "n:number", "number", jfn_log);
-	edj_calc_function_hook("math", "log10", "n:number", "number", jfn_log10);
-	edj_calc_function_hook("math", "log2",  "n:number", "number", jfn_log2);
-	edj_calc_function_hook("math", "round", "n:number", "number", jfn_round);
-	edj_calc_function_hook("math", "sin",   "n:number", "number", jfn_sin);
-	edj_calc_function_hook("math", "sinh",  "n:number", "number", jfn_sinh);
-	edj_calc_function_hook("math", "sqrt",  "n:number", "number", jfn_sqrt);
-	edj_calc_function_hook("math", "tan",   "n:number", "number", jfn_tan);
-	edj_calc_function_hook("math", "trunc", "n:number", "number", jfn_trunc);
+	edj_calc_function_hook("math", "Inverse cosine",		"acos",  "n:number", "number", jfn_acos);
+	edj_calc_function_hook("math", "inverse hyperbolic cosine",	"acosh", "n:number", "number", jfn_acosh);
+	edj_calc_function_hook("math", "Inverse sine",			"asin",  "n:number", "number", jfn_asin);
+	edj_calc_function_hook("math", "Inverse hyperbolic sine",	"asinh", "n:number", "number", jfn_asinh);
+	edj_calc_function_hook("math", "Inverse tangent",		"atan",  "n:number", "number", jfn_atan);
+	edj_calc_function_hook("math", "Inverse hyperbolic tangent",	"atanh", "n:number", "number", jfn_atanh);
+	edj_calc_function_hook("math", "Cube root",			"cbrt",  "n:number", "number", jfn_cbrt);
+	edj_calc_function_hook("math", "Ceiling (round up)",		"ceil",  "n:number", "number", jfn_ceil);
+	edj_calc_function_hook("math", "Cosine",			"cos",   "n:number", "number", jfn_cos);
+	edj_calc_function_hook("math", "Hyperbolic cosine",		"cosh",  "n:number", "number", jfn_cosh);
+	edj_calc_function_hook("math", "Exponent (Math.E raised to the power n)","exp",   "n:number", "number", jfn_exp);
+	edj_calc_function_hook("math", "floor", "Floor (round down)",	"n:number", "number", jfn_floor);
+	edj_calc_function_hook("math", "log",   "Natural logarithm",	"n:number", "number", jfn_log);
+	edj_calc_function_hook("math", "log10", "Base-10 logarithm",	"n:number", "number", jfn_log10);
+	edj_calc_function_hook("math", "log2",  "Base-2 logarithm",	"n:number", "number", jfn_log2);
+	edj_calc_function_hook("math", "round", "Round to nearest integer","n:number", "number", jfn_round);
+	edj_calc_function_hook("math", "sin",   "Sine",			"n:number", "number", jfn_sin);
+	edj_calc_function_hook("math", "sinh",  "Hyperbolic sine",	"n:number", "number", jfn_sinh);
+	edj_calc_function_hook("math", "sqrt",  "Square root",		"n:number", "number", jfn_sqrt);
+	edj_calc_function_hook("math", "tan",   "Tangent",		"n:number", "number", jfn_tan);
+	edj_calc_function_hook("math", "trunc", "Hyperbolic tangent",	"n:number", "number", jfn_trunc);
 
-	edj_calc_function_hook("math", "atan2", "y:number, x:number", "number", jfn_atan2);
-	edj_calc_function_hook("math", "hypot", "n1:number, ...", "number", jfn_hypot);
-	edj_calc_function_hook("math", "pow",   "base:number, power:number", "number", jfn_pow);
+	edj_calc_function_hook("math", "atan2", "Angle to a given point","y:number, x:number", "number", jfn_atan2);
+	edj_calc_function_hook("math", "hypot", "Hypotenuse (square root of sum of squares)","n1:number, ...", "number", jfn_hypot);
+	edj_calc_function_hook("math", "pow",   "Raise base to a given power","base:number, power:number", "number", jfn_pow);
 
 	/* Insert constants into the Math object */
 	math = edj_by_key(edj_system, "Math");

@@ -233,8 +233,8 @@ char *pluginxml()
 	edj_append(section, edj_key("xml", settings));
 
 	/* Register the functions */
-	edj_calc_function_hook("xml", "toXML", "document:object, template?:string", "string", jfn_toXML);
-	edj_calc_function_hook("xml", "writeXML", "data:any, filename:string", "null", jfn_writeXML);
+	edj_calc_function_hook("xml", "toXML", "Convert data to an XML string", "document:object, template?:string", "string", jfn_toXML);
+	edj_calc_function_hook("xml", "writeXML", "Write data to a file as XML", "data:any, filename:string", "null", jfn_writeXML);
 
 	/* Register the commands */
 	jcn_xmlEntity = edj_cmd_hook("xml", "xmlEntity", xmlEntity_parse, xmlEntity_run);
