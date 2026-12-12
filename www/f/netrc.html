@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>netrc</title>
+    <link rel="stylesheet" type="text/css" href="../edj.css">
+    <meta name="description" content="edj netrc - Fetch password info from .netrc">
+    <meta name="keywords" content="string, number, array, object, boolean, datetime, aggregate, edj, function reference, netrc">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  </head>
+  <body>
+    <h1>netrc - Fetch password info from .netrc</h1>
+    <dl>
+      <dt>netrc(<var>domain</var>:string=null, <var>user</var>:string=null):table
+      <dd>
+      Embedding password in scripts is a bad idea.
+      One alternative is to store them in a ".netrc" file in your home directory.
+      This function lets you retrieve them from there.
+      <p>
+      If you invoke <tt>netrc()</tt> without any arguments, it will return
+      all entries from the .netrc file.
+      If you pass one argument, it will be interpreted as a domain name
+      and only entries for that domain name will be returned.
+      A second argument will be interpreted as a user's login name to
+      further filter the resulting table.
+
+      <h2>Format of the file</h2>
+      The .netrc file is divided into whitespace-delimited words.
+      Newline characters are no more significant than other whitespace,
+      but for readability it's nice to put newlines between sites, and
+      spaces between the words describing a single site.
+      <p>
+      The words are a mixture of keywords and values.
+      Each entry for a site begins with the keyword "<tt>machine</tt>" followed by
+      the domain name of the site.
+      The last entry of the file may begin with the keyword "<tt>default</tt>"
+      (not followed by a domain name) which applies to all domain names.
+      <p>
+      After "<tt>machine</tt> <var>domain.name</var>", each entry continues
+      with "<tt>login</tt> <var>user</var>",
+      "<tt>password</tt> <var>password</var>", and optionally
+      "<tt>account</tt> <var>accountid</var>" and/or
+      "<tt>macdef</tt> <var>ftpmacro</var>".
+      A typical example might look like...
+      <div class="example">
+	<samp>
+	  machine ftp.sample.com login rufus password plaid#avenger<br/>
+	  machine sample.com login steve password yeahRight account 1<br>
+	  default login anonymous
+	</samp>
+      </div>
+    </dl>
+    <details open>
+      <summary>Examples</summary>
+
+      <div class="example">
+	<kbd>netrc()</kbd>
+	<samp>
+	  <table>
+	    <tr><th>machine</th><th>login</th><th>password</th><th>account</th></tr>
+	    <tr><td>ftp.sample.com</td><td>rufus</td><td>plaid#avenger</td><td></td></tr>
+	    <tr><td>sample.com</td><td>steve</td><td>yeahRight</td><td>1</td></tr>
+	    <tr><td></td><td>anonymous</td><td></td><td></td></tr>
+	  </table>
+	</samp>
+	We invoked <tt>netrc()</tt> with no arguments, so we got the whole table.
+      </div>
+      <div class="example">
+	<kbd>netrc("sample.com","rufus") #^ password</kbd>
+	<samp>"plaid#avenger"</samp>
+	This is probably the most typical use of <tt>netrc()</tt>.
+	We invoke it with both a domain name and a user name,
+	so we only expect to get the single matching row returned.
+	We then use
+	"<a target="_PARENT" href="../index.html?op=each">#^ password</a>"
+	to extract the password from the first row.
+      </div>
+
+    </details>
+
+    <details>
+      <summary>Notes</summary>
+      <ul>
+
+        <li>You can also use an environment variable named NETRC to select
+	    a different file, instead of the default $HOME/.netrc.
+
+	<li>The .netrc file was originally created for use with <tt>ftp</tt>,
+	    so its common for domain names in .netrc to begin with "ftp."
+	    but we want it to also work for "www." names.
+	    Consequently, if a domain name contains two or more dots
+	    then everything up to the first dot is ignored.
+	    This makes "sample.com", "www.sample.com" and "ftp.sample.com"
+	    all match each other.
+
+	<li>If the file doesn't exist or is unreadable, <tt>netrc()</tt>
+	    returns null.
+
+	<li>If the file exists but is not a regular file (for example, if
+	    it is a named pipe) then <tt>netrc()</tt> will fail with an error.
+
+	<li>If the file exists and is accessible to users other than the
+	    current user, then <tt>netrc()</tt> will fail with an error.
+	    This is meant to protect you from accidentally leaving your
+	    passwords exposed.
+	    The passwords are still stored in plaintext though so this should
+	    make you nervous.
+
+      </ul>
+    </details>
+
+    <details>
+      <summary>See Also</summary>
+      <table>
+        <tr><td><a target="_PARENT" href="../index.html?p=curl">plugin curl</a></td><td>A plugin for writing network clients</td></tr>
+      </table>
+    </details>
+
+  </body>
+</html>

@@ -1,8 +1,10 @@
 #include <sys/types.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <regex.h>
+#include <ctype.h>
 #include <assert.h>
 #include <time.h>
 #include <locale.h>
@@ -115,6 +117,7 @@ static edj_t *jfn_wrap(edj_t *args, void *agdata);
 static edj_t *jfn_gap(edj_t *args, void *agdata);
 static edj_t *jfn_sleep(edj_t *args, void *agdata);
 static edj_t *jfn_writeJSON(edj_t *args, void *agdata);
+static edj_t *jfn_netrc(edj_t *args, void *agdata);
 
 /* Forward declarations of the built-in aggregate functions */
 static edj_t *jfn_count(edj_t *args, void *agdata);
@@ -227,8 +230,9 @@ static edjfunc_t wrap_jf        = {&sign_jf,        "wrap",	"Wrap text to a give
 static edjfunc_t gap_jf         = {&wrap_jf,        "gap",      "Find gaps in an array of numbers or dates/times", "arr:number[]|date[]|time[]|datetime[], mingap?:number|period", "table", jfn_gap};
 static edjfunc_t sleep_jf       = {&gap_jf,         "sleep",	"Pause execution for a given duration",		"seconds:number|period",	"number",	jfn_sleep};
 static edjfunc_t writeJSON_jf   = {&sleep_jf,       "writeJSON","Write data out to a JSON file",		"data:any, filename:string",	"null",		jfn_writeJSON};
+static edjfunc_t netrc_jf       = {&writeJSON_jf,   "netrc",    "Extract password from ~/.netrc",		"domainname:string=null, user:string=null",	"table|null",		jfn_netrc};
 
-static edjfunc_t count_jf       = {&writeJSON_jf,   "count",	"Count items",					"val:any|*",			"number",	jfn_count, jag_count, sizeof(long)};
+static edjfunc_t count_jf       = {&netrc_jf,       "count",	"Count items",					"val:any|*",			"number",	jfn_count, jag_count, sizeof(long)};
 static edjfunc_t rowNumber_jf   = {&count_jf,       "rowNumber","Generate a series of incrementing numbers",	"format:string",		"number|string",jfn_rowNumber, jag_rowNumber, sizeof(int)};
 static edjfunc_t min_jf         = {&rowNumber_jf,   "min",	"Find the smallest value",			"val:number|string, marker?:any","number|string|any",	jfn_min,   jag_min, sizeof(agmaxdata_t), EDJFUNC_EDJFREE | EDJFUNC_FREE};
 static edjfunc_t max_jf         = {&min_jf,         "max",	"Find the largest value",			"val:number|string, marker?:any","number|string|any",	jfn_max,   jag_max, sizeof(agmaxdata_t), EDJFUNC_EDJFREE | EDJFUNC_FREE};
@@ -3297,6 +3301,157 @@ static edj_t *jfn_writeJSON(edj_t *args, void *agdata)
 
 	/* Return null */
 	return edj_null();
+}
+
+/* Return a version of a domain name with "ftp." trimmed off */
+static char *shortdomain(char *domain)
+{
+	char	*dot;
+
+	/* If less than 2 "." then leave it unchanged */
+	dot = strchr(domain, '.');
+	if (dot)
+		dot = strchr(dot + 1, '.');
+	if (!dot)
+		return domain;
+
+	/* Skip pass the first "." */
+	dot = strchr(domain, '.');
+	return dot + 1;
+}
+
+/* Extract password info from a ~/.netrc file */
+static edj_t *jfn_netrc(edj_t *args, void *agdata)
+{
+	char *domain, *user;
+	char phase;	/* '\0'=mismatch, 'm'achine, 'l'ogin, 'p'assword', 'a'ccount, 'k'eyword */
+	edj_t *result, *entry;
+	char	word[1000];
+	int	len, ch;
+	char	*netrc;
+	FILE *fp;
+	struct stat st;
+
+	/* Check arguments */
+	domain = user = NULL;
+	if (args->first && args->first->type == EDJ_STRING)
+		domain = shortdomain(args->first->text);
+	if (args->first->next && (args->first->next->type != EDJ_STRING || args->first->next->next))
+		return edj_error_null(NULL, "netrcArgs:The netrc() function may be passed a domain name and user name");
+	if (args->first->next)
+		user = args->first->next->text;
+
+	/* Generate the name of the .netrc file */
+	if ((netrc = getenv("NETRC")) == NULL) {
+		/* Fail quietly if $HOME is unset or too long */
+		if (getenv("HOME") == NULL)
+			return NULL;
+		if (snprintf(word, sizeof word, "%s/.netrc", getenv("HOME")) >= sizeof word)
+			return NULL;
+		netrc = word;
+	}
+
+	/* Try to open the file.  Fail silently if we can't. */
+	fp = fopen(netrc, "r");
+	if (!fp)
+		return NULL;
+
+	/* FAIL LOUDLY if the file permissions are dangerous */
+	fstat(fileno(fp), &st);
+	if (!S_ISREG(st.st_mode))
+		return edj_error_null(NULL, "netrcNotFile:The %s file isn't a file", netrc);
+	if ((st.st_mode & (S_IRWXG|S_IRWXO)) != 0)
+		return edj_error_null(NULL, "netrcNotFile:The %s file is accessible by others", netrc);
+
+	/* Start building the response */
+	result = edj_array();
+	entry = NULL;
+	phase = '\0';
+	for (len = 0; (ch = fgetc(fp)) != EOF; ) {
+		/* Add this character to the word */
+		if (!isspace(ch)) {
+			if (len < sizeof(word) - 1)
+				word[len++] = ch;
+			continue;
+		}
+		if (len == 0)
+			continue;
+		word[len] = '\0';
+		len = 0;
+
+		/* Process the word */
+		if (phase == '\0' || phase == 'k') {
+			if (!strcmp(word, "default")) {
+				if (entry)
+					edj_append(result, entry);
+				entry = edj_object();
+				phase = 'k';
+				continue;
+			}
+
+			if (!strcmp(word, "machine")) {
+				if (entry)
+					edj_append(result, entry);
+				entry = NULL;
+				phase = 'm';
+				continue;
+			}
+		}
+		switch (phase) {
+		case '\0':
+			continue;
+		case 'k':
+			if (!strcmp(word, "login") || !strcmp(word, "password") || !strcmp(word, "account"))
+				phase = *word;
+			continue;
+		case 'm':
+			assert(entry == NULL);
+			if (domain && strcmp(domain, shortdomain(word))) {
+				/* wrong domain, skip it */
+				phase = '\0';
+				continue;
+			}
+			entry = edj_object();
+			edj_append(entry, edj_key("machine", edj_string(word, -1)));
+			phase = 'k';
+			continue;
+		case 'l':
+			if (user && strcmp(user, word)) {
+				/* wrong user, skip it */
+				if (entry) {
+					edj_free(entry);
+					entry = NULL;
+				}
+				phase = '\0';
+				continue;
+			}
+			edj_append(entry, edj_key("login", edj_string(word, -1)));
+			phase = 'k';
+			continue;
+
+		case 'p':
+			edj_append(entry, edj_key("password", edj_string(word, -1)));
+			phase = 'k';
+			continue;
+
+		case 'a':
+			edj_append(entry, edj_key("account", edj_string(word, -1)));
+			phase = 'k';
+			continue;
+		}
+	}
+	fclose(fp);
+
+	/* Add the final entry, unless empty */
+	if (entry) {
+		if (entry->first)
+			edj_append(result, entry);
+		else
+			edj_free(entry);
+	}
+
+	/* Return the result */
+	return result;
 }
 
 
