@@ -1725,9 +1725,8 @@ static edjcmdout_t *const_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 static void describefn(edjfunc_t *f)
 {
 	edj_t	*params = NULL;
+	edj_t	*functions, *name, *elem, *file, *line;
 	int	anydetails = 0;
-	edjfile_t *file;
-	int	line;
 
 	/* Output the comment, if any */
 	if (f->comment)
@@ -1793,8 +1792,19 @@ static void describefn(edjfunc_t *f)
 		edj_user_printf(NULL, "normal", "%splugin %s", anydetails ? ", " : "", f->pluginname);
 		anydetails = 1;
 	}
-	if (f->where && (file = edj_file_containing(f->where, &line)) != NULL) {
-		edj_user_printf(NULL, "normal", "%s%s:%d", anydetails ? ", " : "", file->filename, line);
+
+	/* For user-defined functions, we want to show the file and line number
+	 * where each function is defined.  That isn't in "f" but it is in
+	 * the "functions" table.
+	 */
+	functions = edj_by_key(edj_system, "functions");
+	name = edj_string(f->name, -1);
+	elem = functions ? edj_by_key_value(functions, "name", name) : NULL;
+	edj_free(name);
+	file = elem ? edj_by_key(elem, "file") : NULL;
+	line = elem ? edj_by_key(elem, "line") : NULL;
+	if (file && file->type == EDJ_STRING && line && line->type == EDJ_NUMBER) {
+		edj_user_printf(NULL, "normal", "%s%s:%d", anydetails ? ", " : "", file->text, edj_int(line));
 		anydetails = 1;
 	}
 	if (anydetails)
@@ -1845,8 +1855,8 @@ static edjcmd_t *cmdfunc_parse(edjsrc_t *src, edjcmdout_t **referr, int flags)
 
 #if 0
 	paren = *src;
-	paren.buf = NULL;
 #endif
+	paren.buf = NULL;
 
 	/* Function name */
 	fname = edj_cmd_parse_key(src, 1);

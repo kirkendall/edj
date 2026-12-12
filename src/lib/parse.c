@@ -127,8 +127,9 @@ static void jappendarray(edj_t *container, edj_t *more)
 {
 	edj_t	*scan;
 
+	assert(more->next == NULL);
 	if (!container->first) {
-		/* First element */
+		/* This will be the first element */
 		assert(EDJ_END_POINTER(container) == NULL);
 		container->first = more;
 	} else if ((scan = EDJ_END_POINTER(container)) != NULL) {
@@ -145,12 +146,12 @@ static void jappendarray(edj_t *container, edj_t *more)
 	/* Store the end pointer, so we can optimize the next append */
 	EDJ_END_POINTER(container) = more;
 
-	/* Adjust the "cheat" fields in the array's "text" field. */
+	/* Adjust the other "cheat" fields in the array's "text" field. */
 	EDJ_ARRAY_LENGTH(container)++;
-	if (container->text[1] == 't' && (more->type != EDJ_OBJECT || more->first == NULL))
-		container->text[1] = 'n';
+	if (container->text[1] == 't' && more->type != EDJ_OBJECT)
+		container->text[1] = 'n'; /* not a table */
 	if (container->text[1] != 't' && (more->type == EDJ_OBJECT && !container->first->next))
-		container->text[1] = 't';
+		container->text[1] = 't'; /* empty array became a table */
 }
 
 /* Append a member to an object.  This version is only useable in the parser

@@ -526,7 +526,6 @@ typedef struct edjfunc_s {
         void   (*agfn)(edj_t *args, void *agdata);
         size_t  agsize;
         int	jfoptions;
-        const char *where;
         struct edjcmd_s *user;
         edj_t	*userparams;
         const char	*pluginname;
@@ -626,7 +625,7 @@ typedef struct edjcmd_s {
 
 /* Function declarations */
 edjfunc_t *edj_calc_function_first(void);
-void edj_calc_functions_update(edjfunc_t *fn);
+void edj_calc_functions_update(edjfunc_t *fn, const char *where);
 void edj_calc_aggregate_hook(
 	const char *pluginname,
         const char *name,

@@ -413,12 +413,12 @@ void edj_config_load(const char *name)
 
 		/* Add a table of functions.  This will initially contain
 		 * the built-ins from calcfunc.c, but as plugins add register
-		 * their * functions via edj_calc_function_hook() and
+		 * their functions via edj_calc_function_hook() and
 		 * edj_calc_aggregate_hook(), they'll be added here too.
 		 * User-defined functions get added via edj_calc_function_user()
 		 */
 		edj_append(edj_system, edj_key("functions", edj_array()));
-		edj_calc_functions_update(NULL);
+		edj_calc_functions_update(NULL, NULL);
 
 		/* Add empty JSON and Math objects, for JS compatibility. */
 		edj_append(edj_system, edj_key("JSON", edj_object()));

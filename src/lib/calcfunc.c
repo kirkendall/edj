@@ -106,7 +106,6 @@ static edj_t *jfn_common(edj_t *args, void *agdata);
 static edj_t *jfn_date(edj_t *args, void *agdata);
 static edj_t *jfn_time(edj_t *args, void *agdata);
 static edj_t *jfn_dateTime(edj_t *args, void *agdata);
-static edj_t *jfn_timeZone(edj_t *args, void *agdata);
 static edj_t *jfn_period(edj_t *args, void *agdata);
 static edj_t *jfn_money(edj_t *args, void *agdata);
 static edj_t *jfn_abs(edj_t *args, void *agdata);
@@ -158,7 +157,7 @@ static edjfunc_t toString_jf    = {&hex_jf,         "toString",	"Convert any val
 static edjfunc_t String_jf      = {&toString_jf,    "String",	"Create a string",				"val:any",			"string",	jfn_toString};
 static edjfunc_t isString_jf    = {&String_jf,      "isString",	"Test for String",				"val:any",			"boolean",	jfn_isString};
 static edjfunc_t isArray_jf     = {&isString_jf,    "isArray",	"Test for Array",				"val:any",			"boolean",	jfn_isArray};
-static edjfunc_t isTable_jf     = {&isArray_jf,     "isTable",	"NO COMMENT",					"val:any",			"boolean",	jfn_isTable};
+static edjfunc_t isTable_jf     = {&isArray_jf,     "isTable",	"Test for Table (array of objects)",		"val:any",			"boolean",	jfn_isTable};
 static edjfunc_t isObject_jf    = {&isTable_jf,     "isObject",	"Test for Object",				"val:any",			"boolean",	jfn_isObject};
 static edjfunc_t isNumber_jf    = {&isObject_jf,    "isNumber",	"Test for Number",				"val:any",			"boolean",	jfn_isNumber};
 static edjfunc_t isInteger_jf   = {&isNumber_jf,    "isInteger","Test for Integer",				"val:any",			"boolean",	jfn_isInteger};
@@ -219,8 +218,7 @@ static edjfunc_t common_jf      = {&diff_jf,        "common",	"Show which values
 static edjfunc_t date_jf        = {&common_jf,	    "date",	"Transform a date",				"when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_date};
 static edjfunc_t time_jf        = {&date_jf,        "time",	"Transform a time",				"when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_time};
 static edjfunc_t dateTime_jf    = {&time_jf,        "dateTime",	"Transform a dateTime",				"when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_dateTime};
-static edjfunc_t timeZone_jf    = {&dateTime_jf,    "timeZone",	"NO COMMENT",					"when:string|object|number, action?:string|number|true, ...", "null",	jfn_timeZone};
-static edjfunc_t period_jf      = {&timeZone_jf,    "period",	"Transform a period",				"when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_period};
+static edjfunc_t period_jf      = {&dateTime_jf,    "period",	"Transform a period",				"when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_period};
 static edjfunc_t money_jf       = {&period_jf,      "money",	"Convert a number to a money string or vice versa","in:number|string, format?:string=\"%n\"", "string|number",	jfn_money};
 static edjfunc_t abs_jf         = {&money_jf,       "abs",	"Return the absolute value",			"val:number",			"number",	jfn_abs};
 static edjfunc_t random_jf      = {&abs_jf,         "random",	"Return a random number",			"intbound?:number",		"number",	jfn_random};
@@ -256,7 +254,7 @@ edjfunc_t *edj_calc_function_first(void)
 }
 
 /* Add or update an entry in the "functions" table */
-void edj_calc_functions_update(edjfunc_t *fn)
+void edj_calc_functions_update(edjfunc_t *fn, const char *where)
 {
 	edj_t	*functions, *entry, *tmp;
 	int	mustsort = 0;
@@ -271,22 +269,20 @@ void edj_calc_functions_update(edjfunc_t *fn)
 	 */
 	if (!fn) {
 		for (fn = funclist; fn; fn = fn->other)
-			edj_calc_functions_update(fn);
+			edj_calc_functions_update(fn, NULL);
 		goto Sort;
 	}
 
 	/* Look for an existing entry for this item.  If none, add it */
 	tmp = edj_string(fn->name, -1);
-	entry = edj_by_key_value(functions, "name", tmp);
-	/* NOTE: "functions" is not a deferred array, hence no edj_break() */
+	entry = edj_by_key_value(functions, "name", tmp); /* undeferred */
 	edj_free(tmp);
 	if (entry) {
 		/* Delete everything from the entry, so we start fresh. */
-		while (entry->first) {
-			tmp = entry->first->next;
-			edj_free(entry->first);
-			entry->first = tmp;
-		}
+		edj_t *doomed = edj_object();
+		doomed->first = entry->first;
+		entry->first = NULL;
+		edj_free(doomed);
 	} else {
 		/* Create a blank entry and add it to the "functions" table */
 		entry = edj_object();
@@ -313,7 +309,7 @@ void edj_calc_functions_update(edjfunc_t *fn)
 	edj_append(entry, edj_key("command", edj_boolean(fn->jfoptions & EDJFUNC_COMMAND)));
 	edj_append(entry, edj_key("builtin", edj_boolean(fn->fn != NULL)));
 	edj_append(entry, edj_key("aggregate", edj_boolean(fn->agfn != NULL)));
-	if (fn->user && (file = edj_file_containing(fn->user->where, &line)) != NULL) {
+	if (where && (file = edj_file_containing(where, &line)) != NULL) {
 		edj_append(entry, edj_key("file", edj_string(file->filename, -1)));
 		edj_append(entry, edj_key("line", edj_from_int(line)));
 	}
@@ -402,7 +398,7 @@ void edj_calc_aggregate_hook(
 		lag->other = f;
 
 	/* Update the "functions" table */
-	edj_calc_functions_update(f);
+	edj_calc_functions_update(f, NULL);
 }
 
 /* Register a non-aggregate function.  "name" is the name of the function,
@@ -453,6 +449,8 @@ static void free_user_functions()
 			funclist = other;
 
 		/* Free its resources */
+		if (scan->pluginname)
+			free((char *)scan->pluginname);
 		free(scan->name);
 		edj_cmd_free(scan->user);
 		if (scan->comment)
@@ -487,6 +485,9 @@ int edj_calc_function_user(
 {
 	edjfunc_t *fn;
 	static int first = 1;
+	edjfile_t *file;
+	char	*pluginname;
+
 
 	/* If first, then arrange for all user-defined functions to be freed
 	 * when the program terminates.
@@ -509,6 +510,10 @@ int edj_calc_function_user(
 		return 1;
 	} else {
 		/* Redefining, so discard the old details */
+		if (fn->pluginname) {
+			free((char *)fn->pluginname);
+			fn->pluginname = NULL;
+		}
 		free(fn->name);
 		if (fn->comment) {
 			free(fn->comment);
@@ -526,16 +531,37 @@ int edj_calc_function_user(
 		edj_cmd_free(fn->user);
 	}
 
+	/* Try to find a plugin name in the filename. */
+	pluginname = NULL;
+	if ((file = edj_file_containing(where, NULL)) != NULL) {
+		char *s = strrchr(file->filename, '/');
+		if (s)
+			s++;
+		else
+			s = file->filename;
+		if (!strncmp(s, "plugin", 6)) {
+			s += 6;
+			char *dot = strchr(s, '.');
+			if (dot) {
+				size_t len = dot - s;
+				pluginname = malloc(len + 1);
+				strncpy(pluginname, s, len);
+				pluginname[len] = '\0';
+			}
+		}
+	}
+
 	/* Store the new info in the edjfunc_t */
-	fn->name = name;
-	fn->comment = comment;
-	fn->userparams = params;
-	fn->args = paramstr;
-	fn->returntype = returntype;
-	fn->user = body;
+	fn->pluginname = pluginname;	/* dynamic string allocated here */
+	fn->name = name;		/* dynamic string */
+	fn->comment = comment;		/* dynamic string*/
+	fn->userparams = params;	/* object */
+	fn->args = paramstr;		/* dynamic string*/
+	fn->returntype = returntype;	/* dynamic string*/
+	fn->user = body;		/* edjcmd_t chain */
 
 	/* Update the "functions" table */
-	edj_calc_functions_update(fn);
+	edj_calc_functions_update(fn, where);
 
 	/* Success! */
 	return 0;
@@ -2809,12 +2835,6 @@ static edj_t *jfn_time(edj_t *args, void *agdata)
 static edj_t *jfn_dateTime(edj_t *args, void *agdata)
 {
 	return edj_datetime_fn(args, "datetime");
-}
-
-/* Extract the time zone from an ISO time or dateTime */
-static edj_t *jfn_timeZone(edj_t *args, void *agdata)
-{
-	return NULL;
 }
 
 /* Convert ISO period between string and number. */

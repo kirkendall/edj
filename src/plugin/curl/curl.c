@@ -960,8 +960,8 @@ char *plugincurl()
 	}
 
 	/* Register the functions */
-	edj_calc_function_hook("curl", "Send a request and return its response. For HTTP(S) this uses GET", "curlGet", "url:string, data?:string|object, ...", "string | any", jfn_curlGet);
-	edj_calc_function_hook("curl", "curlPost", "Sent and HTTP(S) POST request and return its response", "url:string, data:any, ...", "string | any", jfn_curlPost);
+	edj_calc_function_hook("curl", "curlGet", "Send a request and return its response. For HTTP(S) this uses GET", "url:string, data?:string|object, ...", "string | any", jfn_curlGet);
+	edj_calc_function_hook("curl", "curlPost", "Send an HTTP(S) POST request and return its response", "url:string, data:any, ...", "string | any", jfn_curlPost);
 	edj_calc_function_hook("curl", "curlOther", "Send an HTTP(S) request other than GET or POST, and return its response", "verb:string, url:string, data?:any, ...", "string | any", jfn_curlOther);
 	edj_calc_function_hook("curl", "encodeURI", "Encode a string to work around characters that are unsafe in URLs", "data:object|string|number|boolean", "string", jfn_encodeURI);
 	edj_calc_function_hook("curl", "encodeURIComponent", "Encode a string to use as part of a URL", "data:object|string|number|boolean", "string", jfn_encodeURIComponent);
