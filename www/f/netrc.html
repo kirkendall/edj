@@ -12,7 +12,7 @@
     <dl>
       <dt>netrc(<var>domain</var>:string=null, <var>user</var>:string=null):table
       <dd>
-      Embedding password in scripts is a bad idea.
+      Embedding passwords in scripts is a bad idea.
       One alternative is to store them in a ".netrc" file in your home directory.
       This function lets you retrieve them from there.
       <p>
@@ -40,7 +40,9 @@
       "<tt>password</tt> <var>password</var>", and optionally
       "<tt>account</tt> <var>accountid</var>" and/or
       "<tt>macdef</tt> <var>ftpmacro</var>".
-      A typical example might look like...
+      The <tt>netrc()</tt> skips "macdef" but the others are all used as
+      columns in the result table.
+      A typical ~/.netrc file might look like...
       <div class="example">
 	<samp>
 	  machine ftp.sample.com login rufus password plaid#avenger<br/>
@@ -81,11 +83,11 @@
       <summary>Notes</summary>
       <ul>
 
-        <li>You can also use an environment variable named NETRC to select
+        <li>You can also use an environment variable named $NETRC to select
 	    a different file, instead of the default $HOME/.netrc.
 
 	<li>The .netrc file was originally created for use with <tt>ftp</tt>,
-	    so its common for domain names in .netrc to begin with "ftp."
+	    so it's common for domain names in .netrc to begin with "ftp."
 	    but we want it to also work for "www." names.
 	    Consequently, if a domain name contains two or more dots
 	    then everything up to the first dot is ignored.
@@ -104,6 +106,8 @@
 	    passwords exposed.
 	    The passwords are still stored in plaintext though so this should
 	    make you nervous.
+	    Perhaps somebody could write a plugin that connects to a
+	    password manager?
 
       </ul>
     </details>

@@ -3361,7 +3361,7 @@ static edj_t *jfn_netrc(edj_t *args, void *agdata)
 	if (!S_ISREG(st.st_mode))
 		return edj_error_null(NULL, "netrcNotFile:The %s file isn't a file", netrc);
 	if ((st.st_mode & (S_IRWXG|S_IRWXO)) != 0)
-		return edj_error_null(NULL, "netrcNotFile:The %s file is accessible by others", netrc);
+		return edj_error_null(NULL, "netrcInsecure:The %s file is accessible by others", netrc);
 
 	/* Start building the response */
 	result = edj_array();
