@@ -363,7 +363,7 @@ When setting the value of an object, everything up to the next comma or
 end of the setting is interpreted as a space-delimited list of settings within
 that object.
 For example, you can set the attributes of the column headers in the "grid"
-table output format via a string such as "-sgridhead=italic underlined yellow".
+table output format via an option argument such as "-sgridhead=italic underlined yellow".
 The "italic" and "underlined" settings are boolean, and "yellow" is in the
 preferred value list for the "fg" (foreground color) setting.
 .P
@@ -516,7 +516,7 @@ notation for appending to an array variable.
 .IP \ \(bu 3n
 A rather full-featured SQL "SELECT" statement.
 .IP \ \(bu 3n
-A version of MySQL's "EXPLAIN" command.
+A version of MySQL's "EXPLAIN" command, to describe a table.
 Also an
 .BI explain( table )
 function.
@@ -589,7 +589,7 @@ Start in batch mode, evaluate 2+2 to output 4, and then quit.
 edj -u script.edj data.json data2.json
 Start in batch mode.
 For each *.json data file, run the
-.I script.js
+.I script.edj
 script.
 Because of the
 .BR -u ,
