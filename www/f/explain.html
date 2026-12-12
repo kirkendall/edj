@@ -30,8 +30,9 @@
       series of table elements when used with the
       <a target="_PARENT" href="../index.html?op=each">#</a> operator, or a
       <a target="_PARENT" href="../index.html?op=select">SELECT</a> clause.
-      You may also pass it an array to have it accumulate results across the elements
-      of that array.
+      The first argument would be a row from a table (so, an object).
+      As with most aggregate functions, you may also pass it an array to have
+      it accumulate results across the elements of that array.
     </dl>
     <details open>
       <summary>Examples</summary>
@@ -51,6 +52,31 @@
         It showa that there are three columns, named "name", "run", and "score".
         "name" is a string with a maximum width of 5, and is never missing or <tt>null</tt>.
         The other two columns are numbers.
+      </div>
+
+      <div class="example">
+        <kbd>[{a:1,b:true}] #^ explain(this)</kbd>
+        <samp>
+	  <table>
+	    <tr><th>key</th><th>type</th><th>width</th><th>nullable</th></tr>
+	    <tr><td>a</td><td>number</td><td>1</td><td>false</td></tr>
+	    <tr><td>b</td><td>boolean</td><td>4</td><td>false</td></tr>
+	  </table>
+	</samp>
+	Here's an example using it like an aggregate function.
+	"<tt>[{a:1,b:true}]</tt>" is a simple one-row table.
+	The <a target="_PARENT" href="../index.html?op=each">#^</a>
+	operator applies <tt>explain(this)</tt> to each row of the table
+	(there is only one in this case),
+	and returns the overall result.
+	"<tt>this</tt>" is a row from the table.
+	We're using
+	<a target="_PARENT" href="../index.html?op=each">#^</a>
+	instead of
+	<a target="_PARENT" href="../index.html?op=each">#</a>
+	because
+	<a target="_PARENT" href="../index.html?op=each">#</a>
+	would return an array of copies of the result (one copy per row).
       </div>
 
     </details>
