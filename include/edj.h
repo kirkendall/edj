@@ -519,6 +519,7 @@ edj_t *edj_plugin_load(const char *name);
 typedef struct edjfunc_s {
 	struct edjfunc_s *other;
 	char	*name;
+	char	*comment;
         char	*args;		/* Argument list, as text */
         char	*returntype;	/* Return value type, as text */
         edj_t *(*fn)(edj_t *args, void *agdata);
@@ -527,7 +528,7 @@ typedef struct edjfunc_s {
         int	jfoptions;
         struct edjcmd_s *user;
         edj_t	*userparams;
-        char	*pluginname;
+        const char	*pluginname;
 } edjfunc_t;
 #define EDJFUNC_EDJFREE 1	/* Call edj_free() on the agdata afterward */
 #define EDJFUNC_FREE 2		/* Call free() on the agdata afterward */
@@ -570,6 +571,7 @@ typedef struct edjag_s {
 typedef struct {
 	const char	*buf;	/* buffer, contains entire source text */
 	const char	*str;	/* current parse position within "buf" */
+	const char	*comment;/* pointer to start of last comment */
 	size_t		size;	/* size of "buf" */
 	int		nocomment; /* Boolean: skip comments as whitespace? */
 } edjsrc_t;
@@ -623,9 +625,11 @@ typedef struct edjcmd_s {
 
 /* Function declarations */
 edjfunc_t *edj_calc_function_first(void);
+void edj_calc_functions_update(edjfunc_t *fn, const char *where);
 void edj_calc_aggregate_hook(
 	const char *pluginname,
         const char *name,
+        const char *comment,
         const char *args,
         const char *type,
         edj_t	   *(*fn)(edj_t *args, void *agdata),
@@ -635,15 +639,18 @@ void edj_calc_aggregate_hook(
 void edj_calc_function_hook(
 	const char *pluginname,
 	const char *name,
+        const char *comment,
 	const char *args,
 	const char *type,
         edj_t *(*fn)(edj_t *args, void *agdata));
 int edj_calc_function_user(
 	char	*name,
+        char	*comment,
 	edj_t	*params,
 	char	*paramstr,
 	char	*returntype,
-	edjcmd_t *cmd);
+	edjcmd_t *cmd,
+	const char *where);
 edjfunc_t *edj_calc_function_by_name(const char *name);
 char *edj_calc_op_name(edjop_t op);
 void edj_calc_dump(edjcalc_t *calc);

@@ -960,14 +960,14 @@ char *plugincurl()
 	}
 
 	/* Register the functions */
-	edj_calc_function_hook("curl", "curlGet", "url:string, data?:string|object, ...", "string | any", jfn_curlGet);
-	edj_calc_function_hook("curl", "curlPost", "url:string, data:any, ...", "string | any", jfn_curlPost);
-	edj_calc_function_hook("curl", "curlOther", "verb:string, url:string, data?:any, ...", "string | any", jfn_curlOther);
-	edj_calc_function_hook("curl", "encodeURI",  "data:object|string|number|boolean", "string", jfn_encodeURI);
-	edj_calc_function_hook("curl", "encodeURIComponent",  "data:object|string|number|boolean", "string", jfn_encodeURIComponent);
-	edj_calc_function_hook("curl", "uuid",  "", "string", jfn_uuid);
-	edj_calc_function_hook("curl", "mime64",  "data:string", "string", jfn_mime64);
-	edj_calc_function_hook("curl", "unmime64",  "data:string, convertsion?:number", "string", jfn_unmime64);
+	edj_calc_function_hook("curl", "curlGet", "Send a request and return its response. For HTTP(S) this uses GET", "url:string, data?:string|object, ...", "string | any", jfn_curlGet);
+	edj_calc_function_hook("curl", "curlPost", "Send an HTTP(S) POST request and return its response", "url:string, data:any, ...", "string | any", jfn_curlPost);
+	edj_calc_function_hook("curl", "curlOther", "Send an HTTP(S) request other than GET or POST, and return its response", "verb:string, url:string, data?:any, ...", "string | any", jfn_curlOther);
+	edj_calc_function_hook("curl", "encodeURI", "Encode a string to work around characters that are unsafe in URLs", "data:object|string|number|boolean", "string", jfn_encodeURI);
+	edj_calc_function_hook("curl", "encodeURIComponent", "Encode a string to use as part of a URL", "data:object|string|number|boolean", "string", jfn_encodeURIComponent);
+	edj_calc_function_hook("curl", "uuid", "Generate a random Universally Unique ID", "", "string", jfn_uuid);
+	edj_calc_function_hook("curl", "mime64", "Encode a string useing MIME Base64 encoding", "data:string", "string", jfn_mime64);
+	edj_calc_function_hook("curl", "unmime64", "Decode a MIME Base64 string back to its original data", "data:string, convertsion?:number", "string", jfn_unmime64);
 
 	/* Success */
 	return NULL;

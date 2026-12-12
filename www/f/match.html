@@ -58,11 +58,10 @@
       </div>
 
       <div class="example">
-	<kbd>"Once upon a time".match(/p(.)n/)</kbd>
-	<samp>["pon","o"]</samp>
-        This time we're using a regular expression that uses a subexpression.
-        The result array includes both the full matching text "pon", and the
-        text "o" that matched the subexpression.
+        <kbd>"503-555-1212".match(/^(...)-(...)-(....)$/)</kbd>
+        <samp>["503-555-1212","503","555","1212"]</samp>
+        This regular expression uses subexpressions (the parentheses),
+        so we get the text that matched them in addition to the whole match.
       </div>
 
     </details>

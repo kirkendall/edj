@@ -271,9 +271,9 @@ char *pluginshell()
 	edj_t	*section, *settings;
 
 	/* Register the functions */
-	edj_calc_function_hook("shell", "readShell", "cmdline:string", "string", jfn_readShell);
-	edj_calc_function_hook("shell", "getcwd", "", "string", jfn_getcwd);
-	edj_calc_function_hook("shell", "shellQuote", "text:string|any", "string", jfn_shellQuote);
+	edj_calc_function_hook("shell", "readShell", "Run a shell command and return its ouput", "cmdline:string", "string", jfn_readShell);
+	edj_calc_function_hook("shell", "getcwd", "Return the full name of the current directory", "", "string", jfn_getcwd);
+	edj_calc_function_hook("shell", "shellQuote", "Add quotes to a string to make it safe in a shell command", "text:string|any", "string", jfn_shellQuote);
 
 	/* Register the commands.  The first arg is the plugin name. */
 	jcn_shell = edj_cmd_hook("shell", "shell", shell_parse, shell_run);

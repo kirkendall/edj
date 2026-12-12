@@ -391,8 +391,8 @@ void edj_config_load(const char *name)
 		edj_append(edj_system, edj_key("plugins", edj_plugins));
 
 		/* Add a table of parsers.  Initially it'll contain only the
-		 * built-in JSON parser, but as plugins register their parsers
-		 * via edj_parse_hook(), they'll be added here too.
+		 * built-in JSON and BLOB parsers, but as plugins register
+		 * their parsers via edj_parse_hook(), they'll be added too.
 		 */
 		conf = edj_array();
 		value = edj_object();
@@ -410,6 +410,15 @@ void edj_config_load(const char *name)
 		edj_append(value, edj_key("writable", edj_boolean(1)));
 		edj_append(conf, value);
 		edj_append(edj_system, edj_key("parsers", conf));
+
+		/* Add a table of functions.  This will initially contain
+		 * the built-ins from calcfunc.c, but as plugins add register
+		 * their functions via edj_calc_function_hook() and
+		 * edj_calc_aggregate_hook(), they'll be added here too.
+		 * User-defined functions get added via edj_calc_function_user()
+		 */
+		edj_append(edj_system, edj_key("functions", edj_array()));
+		edj_calc_functions_update(NULL, NULL);
 
 		/* Add empty JSON and Math objects, for JS compatibility. */
 		edj_append(edj_system, edj_key("JSON", edj_object()));

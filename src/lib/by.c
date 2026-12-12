@@ -138,7 +138,7 @@ edj_t *edj_by_index(edj_t *container, int idx)
 }
 
 
-/* Find an element of an array that contains a member with a given name and
+/* Find an element of a table containiing a member with a given name and
  * optionally a given value for that name.  If found, return it; else return
  * NULL.
  * 

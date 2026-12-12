@@ -203,13 +203,45 @@ void edj_cmd_parse_whitespace(edjsrc_t *src)
 
 		/* Comments */
 		if (!src->nocomment && src->str[0] == '/' && src->str[1] == '/') {
+			src->comment = src->str;
 			while (*src->str && *src->str != '\n')
 				src->str++;
+
+			/* Skip over consecutive comment lines too.  This is
+			 * mostly because we want src->comment to be set to
+			 * the first line of a multi-line comment before a
+			 * function definition. No blank lines allowed.
+			 */
+			while (*src->str == '\n')
+			{
+				/* skip indentation */
+				src->str++;
+				while (*src->str == ' ' || *src->str == '\t')
+					src->str++;
+
+				/* If blank line, then cancel previous comment */
+				if (*src->str == '\n') {
+					src->comment = NULL;
+					break;
+				}
+
+				/* If not a comment, we're done */
+				if (src->str[0] != '/' || src->str[1] != '/') {
+					break;
+				}
+
+				/* Skip to the end of this comment line too */
+				while (*src->str && *src->str != '\n')
+					src->str++;
+			}
 		}
 	} while (isspace(*src->str));
 }
 
-/* Skip past whitespace, comments, and an optional type declaration */
+/* Skip past whitespace, comments, and an optional type declaration.  If
+ * refstr is non-NULL then *refstr will be set to a dynamic copy of the
+ * type declaration text, or to NULL if there is no type declaration.
+ */
 void edj_cmd_parse_whitespace_or_type(edjsrc_t *src, char **refstr)
 {
 	int	nest;
@@ -230,8 +262,10 @@ void edj_cmd_parse_whitespace_or_type(edjsrc_t *src, char **refstr)
 		return;
 	}
 
-	/* Skip past the ":" */
+	/* Skip past the ":" and any trailing whitespace */
 	src->str++;
+	while (isspace(*src->str))
+		src->str++;
 	start = src->str;
 
 	/* Skip past the type.  Types consist of names, literals (including
@@ -245,7 +279,7 @@ void edj_cmd_parse_whitespace_or_type(edjsrc_t *src, char **refstr)
 		if (quote == '/' && *src->str == '\n')
 			quote = '\0';
 
-		/* Letters/numbers always allowed, and reset afterop */
+		/* Letters/numbers always allowed, and reset after op */
 		if (isalnum(*src->str)) {
 			afterop = 0;
 			continue;
@@ -790,6 +824,7 @@ edjcmd_t *edj_cmd_parse_string(char *text)
 	/* Fill the src buffer */
 	srcbuf.buf = text;
 	srcbuf.str = text;
+	srcbuf.comment = NULL;
 	srcbuf.size = strlen(text);
 	srcbuf.nocomment = 0;
 
@@ -1690,23 +1725,90 @@ static edjcmdout_t *const_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 static void describefn(edjfunc_t *f)
 {
 	edj_t	*params = NULL;
+	edj_t	*functions, *name, *elem, *file, *line;
+	int	anydetails = 0;
 
-	if (f->fn)
-		edj_user_printf(NULL, "normal", "builtin ");
-	if (f->agfn)
-		edj_user_printf(NULL, "normal", "aggregate ");
-	edj_user_printf(NULL, "normal", "%s %s", (f->jfoptions & EDJFUNC_COMMAND) ? "command" : "function", f->name);
-	if (f->args)
-		edj_user_printf(NULL, "normal", "(%s)", f->args);
-	else if (f->userparams) {
-		edj_user_ch('(');
-		for (params = f->userparams->first; params; params = params->next) /* undeferred */
-			edj_user_printf(NULL, "normal", "%s%s", params->text, params->next ? ", " : ""); /* undeferred */
-		edj_user_ch(')');
+	/* Output the comment, if any */
+	if (f->comment)
+		edj_user_printf(NULL, "comment", "// %s\n", f->comment);
+
+	/* Output the function's signature, with syntax coloring.  The style
+	 * names for syntax coloring come from the "line" plugin, but if that
+	 * isn't loaded then everything will effectively be "normal".
+	 */
+	edj_user_printf(NULL, "command", "%s ", (f->jfoptions & EDJFUNC_COMMAND) ? "command" : "function");
+	edj_user_printf(NULL, "function", "%s", f->name);
+	edj_user_printf(NULL, "normal", "(");
+	if (f->args) {
+		const char	*scan;
+		char	*phase;	/* "var" for arg name, or "type", or "normal" */
+		char	*current, *want; /* style of current character */
+
+		/* Alternate between "var" for arg name, and "type" for type */
+		phase = "var";
+		current = "normal";
+		for (scan = f->args; *scan; scan++) {
+			switch (*scan) {
+			case '?':
+			case ' ':
+			case '\t':  want = "normal";			break;
+			case ',':   want = "normal"; phase = "var";	break;
+			case ':':   want = "normal"; phase = "type";	break;
+			case '=':   want = "normal"; phase = "normal";	break;
+			default:    want = phase;
+			}
+			if (*want != *current) {
+				edj_user_printf(NULL, want, "%.1s", scan);
+				current = want;
+			} else
+				edj_user_ch(*scan);
+		}
+	} else if (f->userparams) {
+		/* No declaration recorded, so infer from userparams object */
+		for (params = f->userparams->first; params; params = params->next) { /* undeferred */
+			edj_user_printf(NULL, "const", "%s", params->text);
+			if (params->next) /* undeferred */
+				edj_user_printf(NULL, "normal", ", ");
+		}
 	}
-	if (f->returntype)
-		edj_user_printf(NULL, "normal", ":%s", f->returntype);
-	edj_user_ch('\n');
+	edj_user_printf(NULL, "normal", ")");
+	if (f->returntype) {
+		edj_user_ch(':');
+		edj_user_printf(NULL, "type", "%s", f->returntype);
+	}
+	edj_user_printf(NULL, "normal", "\n");
+
+	/* Output any other details that we know about this function */
+	anydetails = 0;
+	if (f->fn) {
+		edj_user_printf(NULL, "normal", "%sbuiltin", anydetails ? ", " : "");
+		anydetails = 1;
+	}
+	if (f->agfn) {
+		edj_user_printf(NULL, "normal", "%saggregate", anydetails ? ", " : "");
+		anydetails = 1;
+	}
+	if (f->pluginname) {
+		edj_user_printf(NULL, "normal", "%splugin %s", anydetails ? ", " : "", f->pluginname);
+		anydetails = 1;
+	}
+
+	/* For user-defined functions, we want to show the file and line number
+	 * where each function is defined.  That isn't in "f" but it is in
+	 * the "functions" table.
+	 */
+	functions = edj_by_key(edj_system, "functions");
+	name = edj_string(f->name, -1);
+	elem = functions ? edj_by_key_value(functions, "name", name) : NULL;
+	edj_free(name);
+	file = elem ? edj_by_key(elem, "file") : NULL;
+	line = elem ? edj_by_key(elem, "line") : NULL;
+	if (file && file->type == EDJ_STRING && line && line->type == EDJ_NUMBER) {
+		edj_user_printf(NULL, "normal", "%s%s:%d", anydetails ? ", " : "", file->text, edj_int(line));
+		anydetails = 1;
+	}
+	if (anydetails)
+		edj_user_ch('\n');
 }
 
 /* This parses both "function" (flags=0) and "command" (flags=EDJFUNC_COMMAND)
@@ -1722,20 +1824,45 @@ static edjcmd_t *cmdfunc_parse(edjsrc_t *src, edjcmdout_t **referr, int flags)
 	char	*returntype = NULL;;
 	edjfunc_t *func;
 	edjcmdname_t *cmd;
+	char	*comment;
+	const char *where;
 
+	/* Remember the location of the command, and its comment */
+	where = src->str;
+	comment = (char *)src->comment;
+	if (comment) {
+		size_t	len;
+
+		/* Skip the "//" and whitespace */
+		comment += 2;
+		while (*comment == ' ' || *comment == '\t')
+			comment ++;
+
+		/* Count the length of the comment line */
+		for (len = 0; comment[len] && comment[len] != '\n'; len++) {
+		}
+
+		/* Make a copy of the comment, or NULL if zero-length */
+		if (len == 0)
+			comment = NULL;
+		else {
+			char *copy = malloc(len + 1);
+			strncpy(copy, comment, len);
+			copy[len] = '\0';
+			comment = copy;
+		}
+	}
+
+#if 0
 	paren = *src;
+#endif
 	paren.buf = NULL;
 
 	/* Function name */
 	fname = edj_cmd_parse_key(src, 1);
 	if (!fname) {
-		/* Describe all user-defined functions */
-		edjfunc_t *f = edj_calc_function_first();
-		for (; f; f = f->other) {
-			if (!f->fn)
-				describefn(f);
-		}
-		return NULL;
+		*referr = edj_cmd_error(src->str, "funcname:The %s command requires function name", "function");
+		goto Error;
 	}
 
 	/* Parameter list (the parenthesized text) */
@@ -1855,7 +1982,7 @@ static edjcmd_t *cmdfunc_parse(edjsrc_t *src, edjcmdout_t **referr, int flags)
 
 	/* Define it! */
 	if (!*referr) {
-		if (edj_calc_function_user(fname, params, (char *)paren.buf, returntype, body)) {
+		if (edj_calc_function_user(fname, comment, params, (char *)paren.buf, returntype, body, where)) {
 			/* Tried to redefine a built-in, which isn't allowed. */
 			*referr = edj_cmd_error(src->str, "Can't redefine built-in function \"%s\"", fname);
 			goto Error;

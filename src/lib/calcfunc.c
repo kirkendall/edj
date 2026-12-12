@@ -106,7 +106,6 @@ static edj_t *jfn_common(edj_t *args, void *agdata);
 static edj_t *jfn_date(edj_t *args, void *agdata);
 static edj_t *jfn_time(edj_t *args, void *agdata);
 static edj_t *jfn_dateTime(edj_t *args, void *agdata);
-static edj_t *jfn_timeZone(edj_t *args, void *agdata);
 static edj_t *jfn_period(edj_t *args, void *agdata);
 static edj_t *jfn_money(edj_t *args, void *agdata);
 static edj_t *jfn_abs(edj_t *args, void *agdata);
@@ -148,102 +147,101 @@ static edj_t *jfn_join(edj_t *args, void *agdata);
 static void   jag_join(edj_t *args, void *agdata);
 
 /* A linked list of the built-in functions */
-static edjfunc_t toUpperCase_jf = {NULL,            "toUpperCase", "str:string", "string",	jfn_toUpperCase};
-static edjfunc_t toLowerCase_jf = {&toUpperCase_jf, "toLowerCase", "str:string", "string",	jfn_toLowerCase};
-static edjfunc_t toMixedCase_jf = {&toLowerCase_jf, "toMixedCase", "str:string, exceptions?:string[]",	"string",	jfn_toMixedCase};
-static edjfunc_t simpleKey_jf = {&toMixedCase_jf,    "simpleKey",    "str:string",	"string",	jfn_simpleKey};
-static edjfunc_t substr_jf      = {&simpleKey_jf,    "substr",      "str:string, start:number, length?:number",	"string", jfn_substr};
-static edjfunc_t hex_jf         = {&substr_jf,      "hex",         "val:string|number, length?:number", "string",	jfn_hex};
-static edjfunc_t toString_jf    = {&hex_jf,         "toString",    "val:any", "string",		jfn_toString};
-static edjfunc_t String_jf      = {&toString_jf,    "String",      "val:any", "string",		jfn_toString};
-static edjfunc_t isString_jf    = {&String_jf,      "isString",    "val:any", "boolean",		jfn_isString};
-static edjfunc_t isArray_jf     = {&isString_jf,    "isArray",     "val:any", "boolean",		jfn_isArray};
-static edjfunc_t isTable_jf     = {&isArray_jf,     "isTable",     "val:any", "boolean",		jfn_isTable};
-static edjfunc_t isObject_jf    = {&isTable_jf,     "isObject",    "val:any", "boolean",		jfn_isObject};
-static edjfunc_t isNumber_jf    = {&isObject_jf,    "isNumber",    "val:any", "boolean",		jfn_isNumber};
-static edjfunc_t isInteger_jf   = {&isNumber_jf,    "isInteger",   "val:any", "boolean",		jfn_isInteger};
-static edjfunc_t isNaN_jf       = {&isInteger_jf,   "isNaN",       "val:any", "boolean",		jfn_isNaN};
-static edjfunc_t isDate_jf      = {&isNaN_jf,       "isDate",      "val:any", "boolean",		jfn_isDate};
-static edjfunc_t isTime_jf      = {&isDate_jf,      "isTime",      "val:any", "boolean",		jfn_isTime};
-static edjfunc_t isDateTime_jf  = {&isTime_jf,      "isDateTime",  "val:any", "boolean",		jfn_isDateTime};
-static edjfunc_t isPeriod_jf    = {&isDateTime_jf,  "isPeriod",    "val:any", "boolean",		jfn_isPeriod};
-static edjfunc_t typeOf_jf      = {&isPeriod_jf,    "typeOf",      "val:any, prevtype:string|true", "string",	jfn_typeOf};
-static edjfunc_t deferTypeOf_jf = {&typeOf_jf,      "deferTypeOf", "val:any", "string",	jfn_deferTypeOf};
-static edjfunc_t blob_jf        = {&deferTypeOf_jf, "blob", 	  "data:string|array, convout?:number, convin?:number", "string|array",	jfn_blob};
-static edjfunc_t sizeOf_jf      = {&blob_jf,	   "sizeOf",      "val:any", "number",		jfn_sizeOf};
-static edjfunc_t widthOf_jf     = {&sizeOf_jf,      "widthOf",     "str:string", "number",		jfn_widthOf};
-static edjfunc_t heightOf_jf    = {&widthOf_jf,     "heightOf",    "str:string", "number",		jfn_heightOf};
-static edjfunc_t levenshtein_jf = {&heightOf_jf,	   "levenshtein", "s1:string, s2:string, ignorecase?:boolean=false", "number",	jfn_levenshtein};
-static edjfunc_t keys_jf        = {&levenshtein_jf, "keys",        "obj:object", "string[]",		jfn_keys};
-static edjfunc_t trim_jf        = {&keys_jf,        "trim",        "str:string", "string",		jfn_trim};
-static edjfunc_t trimStart_jf   = {&trim_jf,        "trimStart",   "str:string", "string",		jfn_trimStart};
-static edjfunc_t trimEnd_jf     = {&trimStart_jf,   "trimEnd",     "str:string", "string",		jfn_trimEnd};
-static edjfunc_t padStart_jf    = {&trimEnd_jf,     "padStart",    "str:string, len:number, pad?:string=\" \"", "string",		jfn_padStart};
-static edjfunc_t padEnd_jf      = {&padStart_jf,     "padEnd",     "str:string, len:number, pad?:string=\" \"", "string",		jfn_padEnd};
-static edjfunc_t concat_jf      = {&padEnd_jf,       "concat",     "item:array|string, ...more", "array|string",	jfn_concat};
-static edjfunc_t orderBy_jf     = {&concat_jf,      "orderBy",     "tbl:table, columns:string|string[]", "table",	jfn_orderBy};
-static edjfunc_t groupBy_jf     = {&orderBy_jf,     "groupBy",     "tbl:table, columns:string|string[]", "array",	jfn_groupBy};
-static edjfunc_t flat_jf        = {&groupBy_jf,     "flat",        "arr:array, depth?:number",	"array",	jfn_flat};
-static edjfunc_t slice_jf       = {&flat_jf,        "slice",       "val:array|string, start:number, end?:number", "array|string", jfn_slice};
-static edjfunc_t repeat_jf      = {&slice_jf,       "repeat",      "str:string, count:number", "string",	jfn_repeat};
-static edjfunc_t toFixed_jf     = {&repeat_jf,      "toFixed",     "num:number, precision:number", "string",	jfn_toFixed};
-static edjfunc_t distinct_jf    = {&toFixed_jf,     "distinct",    "arr:array, strict?:true, columns?:string[]", "array",	jfn_distinct};
-static edjfunc_t unroll_jf      = {&distinct_jf,    "unroll",      "tbl:table, nestlist:string|string[]", "table",	jfn_unroll};
-static edjfunc_t nameBits_jf    = {&unroll_jf,      "nameBits",    "num:number, names:array, delim?:string", "object|string", jfn_nameBits};
-static edjfunc_t keysValues_jf  = {&nameBits_jf,    "keysValues",  "val:object|table", "table",		jfn_keysValues};
-static edjfunc_t charAt_jf      = {&keysValues_jf,  "charAt",      "str:string, pos?:number", "string",	jfn_charAt};
-static edjfunc_t charCodeAt_jf  = {&charAt_jf,      "charCodeAt",  "str:string, pos?:number|number[]", "number|number[]",	jfn_charCodeAt};
-static edjfunc_t codePointAt_jf  = {&charCodeAt_jf, "codePointAt", "str:string, pos?:number|number[]", "number|number[]",	jfn_charCodeAt};
-static edjfunc_t fromCharCode_jf= {&codePointAt_jf, "fromCharCode","what:number|string|array, ...", "string",	jfn_fromCharCode};
-static edjfunc_t fromCodePoint_jf= {&fromCharCode_jf,"fromCodePoint","what:number|string|array, ...", "string",	jfn_fromCharCode};
-static edjfunc_t replace_jf     = {&fromCodePoint_jf,"replace",    "str:string, find:string|regex, replace:string", "string",	jfn_replace};
-static edjfunc_t replaceAll_jf  = {&replace_jf,     "replaceAll",  "str:string, find:string|regex, replace:string", "string",	jfn_replaceAll};
-static edjfunc_t match_jf       = {&replaceAll_jf,  "match",       "str:string, find:string|regex", "array|null",	jfn_match};
-static edjfunc_t matchAll_jf    = {&match_jf,       "matchAll"  ,  "str:string, find:string|regex", "array|null",	jfn_matchAll};
-static edjfunc_t includes_jf    = {&matchAll_jf,    "includes",    "subj:string|array, find:string|regex, ignorecase?:true", "boolean",	jfn_includes};
-static edjfunc_t indexOf_jf     = {&includes_jf,    "indexOf",     "subj:string|array, find:string|regex, ignorecase?:true", "number",	jfn_indexOf};
-static edjfunc_t lastIndexOf_jf = {&indexOf_jf,     "lastIndexOf", "subj:string|array, find:string|regex, ignorecase?:true", "number",	jfn_lastIndexOf};
-static edjfunc_t startsWith_jf  = {&lastIndexOf_jf, "startsWith",  "subj:string, srch:string, ignorecase?:true", "boolean",	jfn_startsWith};
-static edjfunc_t endsWith_jf    = {&startsWith_jf,  "endsWith",    "subj:string, srch:string, ignorecase?:true", "boolean",	jfn_endsWith};
-static edjfunc_t split_jf       = {&endsWith_jf,    "split",       "str:string, delim?:string|regex, limit?:number", "string[]",	jfn_split};
-static edjfunc_t getenv_jf      = {&split_jf,       "getenv",      "str:string", "string:null",		jfn_getenv};
-static edjfunc_t stringify_jf   = {&getenv_jf,      "stringify",   "data:any", "string",		jfn_stringify};
-static edjfunc_t parse_jf       = {&stringify_jf,   "parse",       "str:string", "any",		jfn_parse};
-static edjfunc_t parseInt_jf    = {&parse_jf,       "parseInt",    "str:string", "number",		jfn_parseInt};
-static edjfunc_t parseFloat_jf  = {&parseInt_jf,    "parseFloat",  "str:string", "number",		jfn_parseFloat};
-static edjfunc_t find_jf	       = {&parseFloat_jf,  "find", 	  "haystack?:array|object, needle:string|regex|number, key?:string, ignorecase?:true", "table",	jfn_find};
-static edjfunc_t grep_jf	       = {&find_jf,        "grep", 	  "haystack?:table, needle:string|regex|number, key?:string, ignorecase?:true", "table",	jfn_grep};
-static edjfunc_t hash_jf        = {&grep_jf,        "hash", 	  "data:any, seed?:number", "number",	jfn_hash};
-static edjfunc_t diff_jf        = {&hash_jf,        "diff", 	  "old:array|object, new?:array|object, style?:number=config.diffstyle", "table", jfn_diff};
-static edjfunc_t common_jf      = {&diff_jf,        "common", 	  "columns: object, style?:number", "table", jfn_common};
-static edjfunc_t date_jf        = {&common_jf,	   "date",        "when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_date};
-static edjfunc_t time_jf        = {&date_jf,        "time",        "when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_time};
-static edjfunc_t dateTime_jf    = {&time_jf,        "dateTime",    "when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_dateTime};
-static edjfunc_t timeZone_jf    = {&dateTime_jf,    "timeZone",    "when:string|object|number, action?:string|number|true, ...", "null",	jfn_timeZone};
-static edjfunc_t period_jf      = {&timeZone_jf,    "period",      "when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_period};
-static edjfunc_t money_jf       = {&period_jf,      "money",       "in:number|string, format?:string=\"%n\"", "string|number",	jfn_money};
-static edjfunc_t abs_jf         = {&money_jf,       "abs",         "val:number", "number", jfn_abs};
-static edjfunc_t random_jf      = {&abs_jf,         "random",      "intbound?:number", "number", jfn_random};
-static edjfunc_t sign_jf        = {&random_jf,      "sign",        "val:number", "number", jfn_sign};
-static edjfunc_t wrap_jf        = {&sign_jf,        "wrap",        "text:string, width?:number", "number", jfn_wrap};
-static edjfunc_t gap_jf         = {&wrap_jf,        "gap",         "arr:number[]|date[]|time[]|datetime[], mingap?:number|period", "table", jfn_gap};
-static edjfunc_t sleep_jf       = {&gap_jf,         "sleep",       "seconds:number|period", "number", jfn_sleep};
-static edjfunc_t writeJSON_jf   = {&sleep_jf,       "writeJSON",   "data:any, filename:string", "null", jfn_writeJSON};
+static edjfunc_t toUpperCase_jf = {NULL,            "toUpperCase","Convert a string to uppercase", 		"str:string", 			"string",	jfn_toUpperCase};
+static edjfunc_t toLowerCase_jf = {&toUpperCase_jf, "toLowerCase","Convert a string to lowercase", 		"str:string", 			"string",	jfn_toLowerCase};
+static edjfunc_t toMixedCase_jf = {&toLowerCase_jf, "toMixedCase","Capitalize words in a string", 		"str:string, exceptions?:string[]", "string",	jfn_toMixedCase};
+static edjfunc_t simpleKey_jf   = {&toMixedCase_jf, "simpleKey","Transform a string to allow \"loose\" comparison","str:string", 		"string",	jfn_simpleKey};
+static edjfunc_t substr_jf      = {&simpleKey_jf,   "substr",	"Extract part of a string",     		"str:string, start:number, length?:number","string", jfn_substr};
+static edjfunc_t hex_jf         = {&substr_jf,      "hex",	"Convert an integer or string to hexadecimal",  "val:string|number, length?:number", "string",	jfn_hex};
+static edjfunc_t toString_jf    = {&hex_jf,         "toString",	"Convert any value to a string",		"val:any",			"string",	jfn_toString};
+static edjfunc_t String_jf      = {&toString_jf,    "String",	"Create a string",				"val:any",			"string",	jfn_toString};
+static edjfunc_t isString_jf    = {&String_jf,      "isString",	"Test for String",				"val:any",			"boolean",	jfn_isString};
+static edjfunc_t isArray_jf     = {&isString_jf,    "isArray",	"Test for Array",				"val:any",			"boolean",	jfn_isArray};
+static edjfunc_t isTable_jf     = {&isArray_jf,     "isTable",	"Test for Table (array of objects)",		"val:any",			"boolean",	jfn_isTable};
+static edjfunc_t isObject_jf    = {&isTable_jf,     "isObject",	"Test for Object",				"val:any",			"boolean",	jfn_isObject};
+static edjfunc_t isNumber_jf    = {&isObject_jf,    "isNumber",	"Test for Number",				"val:any",			"boolean",	jfn_isNumber};
+static edjfunc_t isInteger_jf   = {&isNumber_jf,    "isInteger","Test for Integer",				"val:any",			"boolean",	jfn_isInteger};
+static edjfunc_t isNaN_jf       = {&isInteger_jf,   "isNaN",	"Test for NaN",					"val:any",			"boolean",	jfn_isNaN};
+static edjfunc_t isDate_jf      = {&isNaN_jf,       "isDate",	"Test for Date String",				"val:any",			"boolean",	jfn_isDate};
+static edjfunc_t isTime_jf      = {&isDate_jf,      "isTime",	"Test for Time",				"val:any",			"boolean",	jfn_isTime};
+static edjfunc_t isDateTime_jf  = {&isTime_jf,      "isDateTime","Test for DateTime",				"val:any",			"boolean",	jfn_isDateTime};
+static edjfunc_t isPeriod_jf    = {&isDateTime_jf,  "isPeriod",	"Test for Period",				"val:any",			"boolean",	jfn_isPeriod};
+static edjfunc_t typeOf_jf      = {&isPeriod_jf,    "typeOf",	"Return a string describing the argument's data type","val:any, prevtype:string|true", "string",jfn_typeOf};
+static edjfunc_t deferTypeOf_jf = {&typeOf_jf,      "deferTypeOf","Return the type of deferring used for a given array","val:any",		"string",	jfn_deferTypeOf};
+static edjfunc_t blob_jf        = {&deferTypeOf_jf, "blob",	"Manipulate or convert binary data",		"data:string|array, convout?:number, convin?:number", "string|array",	jfn_blob};
+static edjfunc_t sizeOf_jf      = {&blob_jf,	    "sizeOf",	"Count the internal memory bytes used by a given value", "val:any", 		"number",	jfn_sizeOf};
+static edjfunc_t widthOf_jf     = {&sizeOf_jf,      "widthOf",	"Calculate the width of a string",		"str:string", 			"number",	jfn_widthOf};
+static edjfunc_t heightOf_jf    = {&widthOf_jf,     "heightOf",	"Calculate the height of a string",		"str:string", 			"number",	jfn_heightOf};
+static edjfunc_t levenshtein_jf = {&heightOf_jf,    "levenshtein","Measure the similarity of two strings",	"s1:string, s2:string, ignorecase?:boolean=false", "number",jfn_levenshtein};
+static edjfunc_t keys_jf        = {&levenshtein_jf, "keys",	"Return the names of an object's members",	"obj:object", 			"string[]",	jfn_keys};
+static edjfunc_t trim_jf        = {&keys_jf,        "trim",	"Remove leading and trailing whitespace",	"str:string", 			"string",	jfn_trim};
+static edjfunc_t trimStart_jf   = {&trim_jf,        "trimStart","Remove leading whitespace",			"str:string", 			"string",	jfn_trimStart};
+static edjfunc_t trimEnd_jf     = {&trimStart_jf,   "trimEnd",	"Remove trailing whitespace",			"str:string",			"string",	jfn_trimEnd};
+static edjfunc_t padStart_jf    = {&trimEnd_jf,     "padStart",	"Add padding to the start of string",		"str:string, len:number, pad?:string=\" \"", "string",jfn_padStart};
+static edjfunc_t padEnd_jf      = {&padStart_jf,     "padEnd",	"Add padding to the end of string",		"str:string, len:number, pad?:string=\" \"", "string",jfn_padEnd};
+static edjfunc_t concat_jf      = {&padEnd_jf,       "concat",	"Concatenate arrays or stringsOne line summary","item:array|string, ...more",	"array|string",	jfn_concat};
+static edjfunc_t orderBy_jf     = {&concat_jf,      "orderBy",	"Sort a table",					"tbl:table, columns:string|string[]", "table",	jfn_orderBy};
+static edjfunc_t groupBy_jf     = {&orderBy_jf,     "groupBy",	"Split a table into groups",			"tbl:table, columns:string|string[]", "array",	jfn_groupBy};
+static edjfunc_t flat_jf        = {&groupBy_jf,     "flat",	"Flatten nested arrays",			"arr:array, depth?:number",	"array",	jfn_flat};
+static edjfunc_t slice_jf       = {&flat_jf,        "slice",	"Return part of an array or string",		"val:array|string, start:number, end?:number", "array|string", jfn_slice};
+static edjfunc_t repeat_jf      = {&slice_jf,       "repeat",	"Concatenate multiple copies of the same string","str:string, count:number",	"string",	jfn_repeat};
+static edjfunc_t toFixed_jf     = {&repeat_jf,      "toFixed",	"Show a given number of digits after the decimal point","num:number, precision:number", "string",jfn_toFixed};
+static edjfunc_t distinct_jf    = {&toFixed_jf,     "distinct",	"Remove duplicates from an array",		"arr:array, strict?:true, columns?:string[]", "array",jfn_distinct};
+static edjfunc_t unroll_jf      = {&distinct_jf,    "unroll",	"Convert nested tables into a single-layer table","tbl:table, nestlist:string|string[]", "table",jfn_unroll};
+static edjfunc_t nameBits_jf    = {&unroll_jf,      "nameBits",	"Decode a bitmap",				"num:number, names:array, delim?:string", "object|string",jfn_nameBits};
+static edjfunc_t keysValues_jf  = {&nameBits_jf,    "keysValues","Convert an object or table into an array of key/value pairs","val:object|table", "table",	jfn_keysValues};
+static edjfunc_t charAt_jf      = {&keysValues_jf,  "charAt",	"Return a 1-character substring",		"str:string, pos?:number",	"string",	jfn_charAt};
+static edjfunc_t charCodeAt_jf  = {&charAt_jf,      "charCodeAt","Return the codepoint (number) of a character","str:string, pos?:number|number[]", "number|number[]",jfn_charCodeAt};
+static edjfunc_t codePointAt_jf = {&charCodeAt_jf,  "codePointAt","Convert characters in a string to Unicode code points","str:string, pos?:number|number[]", "number|number[]",	jfn_charCodeAt};
+static edjfunc_t fromCharCode_jf= {&codePointAt_jf, "fromCharCode","Convert character codepoints (numbers) to a string","what:number|string|array, ...", "string",jfn_fromCharCode};
+static edjfunc_t fromCodePoint_jf={&fromCharCode_jf,"fromCodePoint","Convert Unicode code points into a string","what:number|string|array, ...","string",	jfn_fromCharCode};
+static edjfunc_t replace_jf     = {&fromCodePoint_jf,"replace",	"Replace the first matching text in a string",	"str:string, find:string|regex, replace:string", "string",jfn_replace};
+static edjfunc_t replaceAll_jf  = {&replace_jf,     "replaceAll","Replace all instances in a string",		"str:string, find:string|regex, replace:string", "string",jfn_replaceAll};
+static edjfunc_t match_jf       = {&replaceAll_jf,  "match",	"Find a match within a string",			"str:string, find:string|regex","array|null",	jfn_match};
+static edjfunc_t matchAll_jf    = {&match_jf,       "matchAll",	"Find all matches within a string",		"str:string, find:string|regex","array|null",	jfn_matchAll};
+static edjfunc_t includes_jf    = {&matchAll_jf,    "includes",	"Test whether an array or string contains a value", "subj:string|array, find:string|regex, ignorecase?:true", "boolean", jfn_includes};
+static edjfunc_t indexOf_jf     = {&includes_jf,    "indexOf",	"Return position of first match",		"subj:string|array, find:string|regex, ignorecase?:true", "number", jfn_indexOf};
+static edjfunc_t lastIndexOf_jf = {&indexOf_jf,     "lastIndexOf","Return position of last match",		"subj:string|array, find:string|regex, ignorecase?:true", "number", jfn_lastIndexOf};
+static edjfunc_t startsWith_jf  = {&lastIndexOf_jf, "startsWith","Test whether a string starts with another",	"subj:string, srch:string, ignorecase?:true", "boolean",jfn_startsWith};
+static edjfunc_t endsWith_jf    = {&startsWith_jf,  "endsWith",	"Test whether a string ends with another",	"subj:string, srch:string, ignorecase?:true", "boolean",jfn_endsWith};
+static edjfunc_t split_jf       = {&endsWith_jf,    "split",	"Split a string into an array of substrings",	"str:string, delim?:string|regex, limit?:number", "string[]", jfn_split};
+static edjfunc_t getenv_jf      = {&split_jf,       "getenv",	"Fetch the value of an environment variable",	"str:string",			"string|null",	jfn_getenv};
+static edjfunc_t stringify_jf   = {&getenv_jf,      "stringify","Convert data to a JSON string",		"data:any",			"string",	jfn_stringify};
+static edjfunc_t parse_jf       = {&stringify_jf,   "parse",	"Convert a JSON string to data",		"str:string",			"any",		jfn_parse};
+static edjfunc_t parseInt_jf    = {&parse_jf,       "parseInt",	"Convert a string to an integer number",	"str:string",			"number",	jfn_parseInt};
+static edjfunc_t parseFloat_jf  = {&parseInt_jf,    "parseFloat","Convert a string to an floating point number","str:string",			"number",	jfn_parseFloat};
+static edjfunc_t find_jf	= {&parseFloat_jf,  "find",	"Do a deep search for a value",			"haystack?:array|object, needle:string|regex|number, key?:string, ignorecase?:true", "table",	jfn_find};
+static edjfunc_t grep_jf	= {&find_jf,        "grep",	"Return array elements containing a given value","haystack?:table, needle:string|regex|number, key?:string, ignorecase?:true", "table",	jfn_grep};
+static edjfunc_t hash_jf        = {&grep_jf,        "hash",	"Generate a hash value summarizing data",	"data:any, seed?:number", 	"number",	jfn_hash};
+static edjfunc_t diff_jf        = {&hash_jf,        "diff",	"List the differences between two arrays or objects", "old:array|object, new?:array|object, style?:number=config.diffstyle", "table", jfn_diff};
+static edjfunc_t common_jf      = {&diff_jf,        "common",	"Show which values occur in each array",	"columns: object, style?:number", "table", 	jfn_common};
+static edjfunc_t date_jf        = {&common_jf,	    "date",	"Transform a date",				"when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_date};
+static edjfunc_t time_jf        = {&date_jf,        "time",	"Transform a time",				"when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_time};
+static edjfunc_t dateTime_jf    = {&time_jf,        "dateTime",	"Transform a dateTime",				"when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_dateTime};
+static edjfunc_t period_jf      = {&dateTime_jf,    "period",	"Transform a period",				"when:string|object|number, action?:string|number|true, ...", "string|object|number",	jfn_period};
+static edjfunc_t money_jf       = {&period_jf,      "money",	"Convert a number to a money string or vice versa","in:number|string, format?:string=\"%n\"", "string|number",	jfn_money};
+static edjfunc_t abs_jf         = {&money_jf,       "abs",	"Return the absolute value",			"val:number",			"number",	jfn_abs};
+static edjfunc_t random_jf      = {&abs_jf,         "random",	"Return a random number",			"intbound?:number",		"number",	jfn_random};
+static edjfunc_t sign_jf        = {&random_jf,      "sign",	"Return the sign of a number",			"val:number",			"number",	jfn_sign};
+static edjfunc_t wrap_jf        = {&sign_jf,        "wrap",	"Wrap text to a given width",			"text:string, width?:number",	"number",	jfn_wrap};
+static edjfunc_t gap_jf         = {&wrap_jf,        "gap",      "Find gaps in an array of numbers or dates/times", "arr:number[]|date[]|time[]|datetime[], mingap?:number|period", "table", jfn_gap};
+static edjfunc_t sleep_jf       = {&gap_jf,         "sleep",	"Pause execution for a given duration",		"seconds:number|period",	"number",	jfn_sleep};
+static edjfunc_t writeJSON_jf   = {&sleep_jf,       "writeJSON","Write data out to a JSON file",		"data:any, filename:string",	"null",		jfn_writeJSON};
 
-static edjfunc_t count_jf       = {&writeJSON_jf,   "count",       "val:any|*", "number",	jfn_count, jag_count, sizeof(long)};
-static edjfunc_t rowNumber_jf   = {&count_jf,       "rowNumber",   "format:string", "number|string",		jfn_rowNumber, jag_rowNumber, sizeof(int)};
-static edjfunc_t min_jf         = {&rowNumber_jf,   "min",         "val:number|string, marker?:any", "number|string|any",	jfn_min,   jag_min, sizeof(agmaxdata_t), EDJFUNC_EDJFREE | EDJFUNC_FREE};
-static edjfunc_t max_jf         = {&min_jf,         "max",         "val:number|string, marker?:any", "number|string|any",	jfn_max,   jag_max, sizeof(agmaxdata_t), EDJFUNC_EDJFREE | EDJFUNC_FREE};
-static edjfunc_t avg_jf         = {&max_jf,         "avg",         "num:number", "number",		jfn_avg,   jag_avg, sizeof(agdata_t)};
-static edjfunc_t sum_jf         = {&avg_jf,         "sum",         "num:number", "number",		jfn_sum,   jag_sum, sizeof(agdata_t)};
-static edjfunc_t product_jf     = {&sum_jf,         "product",     "num:number", "number",		jfn_product,jag_product, sizeof(agdata_t)};
-static edjfunc_t any_jf         = {&product_jf,     "any",         "bool:boolean", "boolean",		jfn_any,   jag_any, sizeof(int)};
-static edjfunc_t all_jf         = {&any_jf,         "all",         "bool:boolean", "boolean",		jfn_all,   jag_all, sizeof(int)};
-static edjfunc_t explain_jf     = {&all_jf,         "explain",     "tbl:table, depth:?number", "table",		jfn_explain,jag_explain, sizeof(edj_t *), EDJFUNC_EDJFREE};
-static edjfunc_t writeArray_jf  = {&explain_jf,     "writeArray",  "data:any, filename:?string", "null",	jfn_writeArray,jag_writeArray, sizeof(FILE *), EDJFUNC_FCLOSE};
-static edjfunc_t arrayAgg_jf    = {&writeArray_jf,  "arrayAgg",    "data:any", "array",		jfn_arrayAgg,jag_arrayAgg, sizeof(edj_t *), EDJFUNC_EDJFREE};
-static edjfunc_t objectAgg_jf   = {&arrayAgg_jf,    "objectAgg",   "key:string, value:any", "object",	jfn_objectAgg,jag_objectAgg, sizeof(edj_t *), EDJFUNC_EDJFREE};
-static edjfunc_t join_jf        = {&objectAgg_jf,   "join",        "str:string, delim?:string", "string",	jfn_join,  jag_join, sizeof(agjoindata_t),	EDJFUNC_FREE};
+static edjfunc_t count_jf       = {&writeJSON_jf,   "count",	"Count items",					"val:any|*",			"number",	jfn_count, jag_count, sizeof(long)};
+static edjfunc_t rowNumber_jf   = {&count_jf,       "rowNumber","Generate a series of incrementing numbers",	"format:string",		"number|string",jfn_rowNumber, jag_rowNumber, sizeof(int)};
+static edjfunc_t min_jf         = {&rowNumber_jf,   "min",	"Find the smallest value",			"val:number|string, marker?:any","number|string|any",	jfn_min,   jag_min, sizeof(agmaxdata_t), EDJFUNC_EDJFREE | EDJFUNC_FREE};
+static edjfunc_t max_jf         = {&min_jf,         "max",	"Find the largest value",			"val:number|string, marker?:any","number|string|any",	jfn_max,   jag_max, sizeof(agmaxdata_t), EDJFUNC_EDJFREE | EDJFUNC_FREE};
+static edjfunc_t avg_jf         = {&max_jf,         "avg",	"Return the average (arithmetic mean)",		"num:number",			"number",	jfn_avg,   jag_avg, sizeof(agdata_t)};
+static edjfunc_t sum_jf         = {&avg_jf,         "sum",	"Return the sum of a series of numbers",	"num:number",			"number",	jfn_sum,   jag_sum, sizeof(agdata_t)};
+static edjfunc_t product_jf     = {&sum_jf,         "product",	"Multiply as series of numbers and return their product", "num:number",		"number",	jfn_product,jag_product, sizeof(agdata_t)};
+static edjfunc_t any_jf         = {&product_jf,     "any",	"Test whether any items are true",		"bool:boolean",			"boolean",	jfn_any,   jag_any, sizeof(int)};
+static edjfunc_t all_jf         = {&any_jf,         "all",	"Test whether all items are true",		"bool:boolean",			"boolean",	jfn_all,   jag_all, sizeof(int)};
+static edjfunc_t explain_jf     = {&all_jf,         "explain",	"Accumulate statistics about table columns",	"tbl:table, depth:?number",	"table",	jfn_explain,jag_explain, sizeof(edj_t *), EDJFUNC_EDJFREE};
+static edjfunc_t writeArray_jf  = {&explain_jf,     "writeArray","Write data out to a file as a JSON array",	"data:any, filename:?string",	"null",		jfn_writeArray,jag_writeArray, sizeof(FILE *), EDJFUNC_FCLOSE};
+static edjfunc_t arrayAgg_jf    = {&writeArray_jf,  "arrayAgg",	"Build an array one element at a time",		"data:any",			"array",	jfn_arrayAgg,jag_arrayAgg, sizeof(edj_t *), EDJFUNC_EDJFREE};
+static edjfunc_t objectAgg_jf   = {&arrayAgg_jf,    "objectAgg","Collect key/value pairs into a single new object", "key:string, value:any",	"object",	jfn_objectAgg,jag_objectAgg, sizeof(edj_t *), EDJFUNC_EDJFREE};
+static edjfunc_t join_jf        = {&objectAgg_jf,   "join",	"Collect strings into a single long string",	"str:string, delim?:string",	"string",	jfn_join,  jag_join, sizeof(agjoindata_t),	EDJFUNC_FREE};
 static edjfunc_t *funclist      = &join_jf;
 
 
@@ -253,6 +251,77 @@ static edjfunc_t *funclist      = &join_jf;
 edjfunc_t *edj_calc_function_first(void)
 {
 	return funclist;
+}
+
+/* Add or update an entry in the "functions" table */
+void edj_calc_functions_update(edjfunc_t *fn, const char *where)
+{
+	edj_t	*functions, *entry, *tmp;
+	int	mustsort = 0;
+	edjfile_t *file;
+	int	line;
+
+	/* Find the "functions" table */
+	functions = edj_by_key(edj_system, "functions");
+
+	/* If passed NULL then add/update all functions.  This is used during
+	 * initialization to add the built-ins.
+	 */
+	if (!fn) {
+		for (fn = funclist; fn; fn = fn->other)
+			edj_calc_functions_update(fn, NULL);
+		goto Sort;
+	}
+
+	/* Look for an existing entry for this item.  If none, add it */
+	tmp = edj_string(fn->name, -1);
+	entry = edj_by_key_value(functions, "name", tmp); /* undeferred */
+	edj_free(tmp);
+	if (entry) {
+		/* Delete everything from the entry, so we start fresh. */
+		edj_t *doomed = edj_object();
+		doomed->first = entry->first;
+		entry->first = NULL;
+		edj_free(doomed);
+	} else {
+		/* Create a blank entry and add it to the "functions" table */
+		entry = edj_object();
+		edj_append(functions, entry);
+
+		/* If adding user functions or plugins, we need to sort it.
+		 * We don't sort for each built-in function because that'd
+		 * be wastefully slow; instead we sort once after all built-in
+		 * functions have been added.
+		 */
+		if (fn->pluginname || fn->user)
+			mustsort = 1;
+	}
+
+	/* Fill it in */
+	edj_append(entry, edj_key("plugin", fn->pluginname ? edj_string(fn->pluginname, -1) : edj_null()));
+	edj_append(entry, edj_key("name", edj_string(fn->name, -1)));
+	if (fn->comment)
+		edj_append(entry, edj_key("comment", edj_string(fn->comment, -1)));
+	if (fn->args)
+		edj_append(entry, edj_key("arguments", edj_string(fn->args, -1)));
+	if (fn->returntype)
+		edj_append(entry, edj_key("type", edj_string(fn->returntype, -1)));
+	edj_append(entry, edj_key("command", edj_boolean(fn->jfoptions & EDJFUNC_COMMAND)));
+	edj_append(entry, edj_key("builtin", edj_boolean(fn->fn != NULL)));
+	edj_append(entry, edj_key("aggregate", edj_boolean(fn->agfn != NULL)));
+	if (where && (file = edj_file_containing(where, &line)) != NULL) {
+		edj_append(entry, edj_key("file", edj_string(file->filename, -1)));
+		edj_append(entry, edj_key("line", edj_from_int(line)));
+	}
+
+	/* Keep it sorted it by name */
+	if (mustsort) {
+Sort:
+		tmp = edj_array();
+		edj_append(tmp, edj_string("name", -1));
+		edj_sort(functions, tmp, 0);
+		edj_free(tmp);
+	}
 }
 
 /* Register a C function that can be called via edj_calc().  The function
@@ -279,6 +348,7 @@ edjfunc_t *edj_calc_function_first(void)
 void edj_calc_aggregate_hook(
 	const char *pluginname,
 	const char *name,
+	const char *comment,
 	const char *args,
 	const char *type,
 	edj_t	   *(*fn)(edj_t *args, void *agdata),
@@ -313,6 +383,7 @@ void edj_calc_aggregate_hook(
 	f = malloc(sizeof(edjfunc_t));
 	memset(f, 0, sizeof *f);
 	f->name = (char *)name;
+	f->comment = (char *)comment;
 	f->args = (char *)args;
 	f->returntype = (char *)type;
 	f->fn = fn;
@@ -325,6 +396,9 @@ void edj_calc_aggregate_hook(
 		funclist = f;
 	else
 		lag->other = f;
+
+	/* Update the "functions" table */
+	edj_calc_functions_update(f, NULL);
 }
 
 /* Register a non-aggregate function.  "name" is the name of the function,
@@ -342,12 +416,13 @@ void edj_calc_aggregate_hook(
 void edj_calc_function_hook(
 	const char *pluginname,
 	const char *name,
+	const char *comment,
 	const char *args,
 	const char *type,
 	edj_t      *(*fn)(edj_t *args, void *agdata))
 {
 	/* This is just a simplified interface to the aggregate adder */
-	edj_calc_aggregate_hook(pluginname, name, args, type, fn, NULL, 0, 0);
+	edj_calc_aggregate_hook(pluginname, name, comment, args, type, fn, NULL, 0, 0);
 }
 
 /* This function is called automatically when the program terminates.  It
@@ -374,8 +449,12 @@ static void free_user_functions()
 			funclist = other;
 
 		/* Free its resources */
+		if (scan->pluginname)
+			free((char *)scan->pluginname);
 		free(scan->name);
 		edj_cmd_free(scan->user);
+		if (scan->comment)
+			free(scan->comment);
 		edj_free(scan->userparams);
 		if (scan->args)
 			free(scan->args);
@@ -391,18 +470,24 @@ static void free_user_functions()
  * The function has already been parsed by this point, so there are no other
  * errors that can occur here.
  *
- * The name, paramstr, and returntype arguments are expected to be
- * dynamically-allocated strings.  Use strdup() if necessary.
+ * The name, command, paramstr, and returntype arguments are expected to be
+ * dynamically-allocated strings.  Use strdup() if necessary.  The comment is
+ * also allowed to be NULL, if there was no comment.
  */
 int edj_calc_function_user(
 	char *name,
+	char *comment,
 	edj_t *params,
 	char *paramstr,
 	char *returntype,
-	edjcmd_t *body)
+	edjcmd_t *body,
+	const char *where)
 {
 	edjfunc_t *fn;
 	static int first = 1;
+	edjfile_t *file;
+	char	*pluginname;
+
 
 	/* If first, then arrange for all user-defined functions to be freed
 	 * when the program terminates.
@@ -425,7 +510,15 @@ int edj_calc_function_user(
 		return 1;
 	} else {
 		/* Redefining, so discard the old details */
+		if (fn->pluginname) {
+			free((char *)fn->pluginname);
+			fn->pluginname = NULL;
+		}
 		free(fn->name);
+		if (fn->comment) {
+			free(fn->comment);
+			fn->comment = NULL;
+		}
 		edj_free(fn->userparams);
 		if (fn->args) {
 			free(fn->args);
@@ -438,12 +531,37 @@ int edj_calc_function_user(
 		edj_cmd_free(fn->user);
 	}
 
+	/* Try to find a plugin name in the filename. */
+	pluginname = NULL;
+	if ((file = edj_file_containing(where, NULL)) != NULL) {
+		char *s = strrchr(file->filename, '/');
+		if (s)
+			s++;
+		else
+			s = file->filename;
+		if (!strncmp(s, "plugin", 6)) {
+			s += 6;
+			char *dot = strchr(s, '.');
+			if (dot) {
+				size_t len = dot - s;
+				pluginname = malloc(len + 1);
+				strncpy(pluginname, s, len);
+				pluginname[len] = '\0';
+			}
+		}
+	}
+
 	/* Store the new info in the edjfunc_t */
-	fn->name = name;
-	fn->userparams = params;
-	fn->args = paramstr;
-	fn->returntype = returntype;
-	fn->user = body;
+	fn->pluginname = pluginname;	/* dynamic string allocated here */
+	fn->name = name;		/* dynamic string */
+	fn->comment = comment;		/* dynamic string*/
+	fn->userparams = params;	/* object */
+	fn->args = paramstr;		/* dynamic string*/
+	fn->returntype = returntype;	/* dynamic string*/
+	fn->user = body;		/* edjcmd_t chain */
+
+	/* Update the "functions" table */
+	edj_calc_functions_update(fn, where);
 
 	/* Success! */
 	return 0;
@@ -2717,12 +2835,6 @@ static edj_t *jfn_time(edj_t *args, void *agdata)
 static edj_t *jfn_dateTime(edj_t *args, void *agdata)
 {
 	return edj_datetime_fn(args, "datetime");
-}
-
-/* Extract the time zone from an ISO time or dateTime */
-static edj_t *jfn_timeZone(edj_t *args, void *agdata)
-{
-	return NULL;
 }
 
 /* Convert ISO period between string and number. */

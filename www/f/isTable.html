@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>isTable</title>
+    <link rel="stylesheet" type="text/css" href="../edj.css">
+    <meta name="description" content="edj isTable - Test for table (array of objects)">
+    <meta name="keywords" content="string, number, array, object, boolean, datetime, aggregate, edj, function reference, isTable">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  </head>
+  <body>
+    <h1>isTable - Test for table (array of objects)</h1>
+    <dl>
+      <dt>isTable(<var>arg</var>:any):boolean
+      <dd>
+      This returns <tt>true</tt> if the <var>arg</var> is a table, or
+      <tt>false</tt> otherwise.
+      A table is a non-empty array of objects.
+    </dl>
+    <details open>
+      <summary>Examples</summary>
+
+      <div class="example">
+	<kbd>[{a:1},{a:2}].isTable()</kbd>
+	<samp>true</samp>
+        This returns <tt>true</tt> because <tt>[{a:1},{a:2}]</tt> is an
+        array of objects.
+      </div>
+
+      <div class="example">
+	<kbd>null.isTable()</kbd>
+	<samp>false</samp>
+	<kbd>[].isTable()</kbd>
+	<samp>false</samp>
+	<kbd>[1].isTable()</kbd>
+	<samp>false</samp>
+	<kbd>[1,{a:1}].isTable()</kbd>
+	<samp>false</samp>
+        None of these is an array of objects.
+        Even <tt>[]</tt> doesn't qualify because it doesn't contain objects.
+      </div>
+
+    </details>
+
+    <details>
+      <summary>Notes</summary>
+      <ul>
+
+        <li>This usually runs very fast.
+            Internally, arrays have a flag that indicates whether they're known
+            to be a table, or known not to be a table; in either case, the
+            isTable() function can return the result immediately without
+            examining every element.
+
+	<li>If the <var>arg</var> is a table, then outputting it would use
+	    the table format from <tt>config[runmode].table</tt>, which
+	    defaults to "grid".
+	    To output it as JSON, use
+	    "<a target="_PARENT" href="../index.html?cmd=set">set json</a>".
+
+      </ul>
+    </details>
+
+    <details>
+      <summary>See Also</summary>
+      <table>
+        <tr><td><a target="_PARENT" href="../index.html?cmd=set">set</a></td><td>Configure edj</td></tr>
+      </table>
+    </details>
+
+  </body>
+</html>
