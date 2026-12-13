@@ -34,7 +34,7 @@
     <a target="_PARENT" href="../../index.html?p=example">example plugin</a>'s
     directory to your own plugin's directory.
     <div class="example">
-      <kbd>cp src/plugin/example/ src/plugin/myplugin</kbd>
+      <kbd>cp -r src/plugin/example/ src/plugin/myplugin</kbd>
     </div>
 
     <h2>Source Code</h2>
@@ -71,6 +71,7 @@
     be aware that <em>options haven't been loaded yet</em> when the
     <tt>init()</tt> function is called.
     <p>
+    <strong>Is this right? !!!</strong>
     Each plugin has its own independent namespace.
     Names that you give your functions or variables will never clash with
     names used in other plugins, so you shouldn't feel obligated to add a
@@ -119,8 +120,8 @@
     and this is near the start of it.
     The full sequence goes something like this:
     <ol>
-      <li>The edj library's default options are loaded into the
-          <tt>edj_config</tt> variable.  The config file is loaded at
+      <li>The edj library's default options are constructed in the
+          <tt>edj_config</tt> variable.  The config file is read at
           this time too, just so we have a list of persistent plugins.
       <li>The command-line flags are scanned to determine whether this is
           going to be interactive or batch mode.  And also adjust the list
@@ -130,6 +131,7 @@
       <li>The command-line flags are scanned again to locate and load
           any non-persistent plugins.  So all plugins are loaded at this
 	  point, but we still only have hardcoded defaults for some options.
+	  <strong>This is confusing!!!</strong>
       <li>If interactive and there were any persistent changes to the
 	  config settings, then the config file is saved
           so the persistent settings will indeed persist.
@@ -158,15 +160,15 @@
 
     <h3>Adding Functions</h3>
     Your plugin can add functions (written in C) to the edj expression
-    syntax via the <tt>edj_calc_function_hook()</tt>.
+    syntax by calling <tt>edj_calc_function_hook()</tt>.
     For full details on how to do this, see the
     <a target="_PARENT" href="../index.html?a=How_to_Add_a_Function">How to Add a Function</a> article.
     Briefly, though, the way to do it is:
     <ul>
       <li>Write your function in C.
-          It should take two arguments: a <tt>edj_t*</tt> containing an array
+          It should take two arguments: an <tt>edj_t*</tt> containing an array
           of argument values, and a <tt>void*</tt> which can mostly be ignored.
-          The function should return a <tt>edj_t*</tt> as the result.
+          The function should return an <tt>edj_t*</tt> as the result.
           To indicate an error, use <tt>edj_error_null()</tt> to generate
           the return value.
           <pre>
@@ -182,13 +184,14 @@
 	  <pre>
 	    <b>char</b> *pluginposix(<b>void</b>)
 	    {
-	        edj_calc_function_hook("getpid", "", "number", jfn_getpid);
+	        edj_calc_function_hook("posix", "getpid", "Fetch the process id", "", "number", jfn_getpid);
 	        <b>return</b> NULL;
 	    }
 	  </pre>
       <li>Your function will be available for use in edj expressions
           whenever your plugin is loaded.
           <div class="example">
+            <kbd>plugin posix;</kbd>
             <kbd>getpid()</kbd>
             <samp>12183</samp>
             This shows the process id to be 12183.
@@ -205,7 +208,7 @@
       <li>Write a function to parse the command's parameters.
 	  The edj library has a number of functions to help you
 	  with that.
-	  The function should return a <tt>edjcmd_t*</tt> containing
+	  The function should return an <tt>edjcmd_t*</tt> containing
 	  the parsed command, or NULL if there's nothing that needs to be
 	  run later.
 	  (Function definitions are stored when parsed, for example,
@@ -331,7 +334,7 @@
 	    edj_t *obj = edj_object();
 	    edj_append(obj, edj_key("verdad", edj_boolean(1)));
 	    edj_append(obj, edj_key("falso", edj_boolean(0)));
-	    <b>return</b> edj_context(context, obj, 0);
+	    <b>return</b> edj_context(context, obj, EDJ_CONTEXT_GLOBAL|EDJ_CONTEXT_CONST);
 	}
 
 	<b>char</b> *pluginmyplugin()
@@ -341,7 +344,7 @@
 	}
     </pre>
     <p>
-    Once your plugin is loaded, and the <b>edj</b> creates its context,
+    Once your plugin is loaded, and the <b>edj</b> program creates its context,
     your data will be available.
     <div class="example">
       <kbd>verdad</kbd>

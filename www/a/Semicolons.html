@@ -17,7 +17,7 @@
     </blockquote>
     </center>
 
-    Most commands are terminated with either a semicolon (";") or a block
+    Most commands are terminated with either a semicolon (";") or reside in a block
     of code in curly braces ("{...}").
     The only exceptions are the
     <a target="_PARENT" href="../index.html?cmd=case">case</a> and
@@ -25,7 +25,7 @@
     which end with a colon (":").
     <p>
     But semicolons are optional at the end of a script;
-    Obviously the last command ends there.
+    Obviously the last command terminates there.
     This is particularly convenient for interactive use,
     since each line of input is parsed as though it was a separate script file.
     The context (variables and such) carry forward from one command line entry
@@ -38,6 +38,18 @@
     Script files can certainly contain multiple lines, but not interactively
     entered commands.
     It seems like a worthy compromise.
+    (Actually, the fineline library used by the -lline and -lscreen plugins
+    <em>does</em> allow multi-line input.
+    When you hit &lt;Enter&gt;, it tries to guess whether the command is
+    incomplete by looking for unmatched parentheses/brackets/braces.
+    You can also force it to add a newline by typing &lt;Ctrl-\&gt;&lt;Enter&gt;.)
+    <p>
+    You don't need a semicolon after the "}" marking the end of a code block
+    because obviously the block ends there.
+    You do need a semicolon after the "}" marking the end of an object
+    generator though, because it could be part of a larger expression otherwise.
+    This may sound confusing but JavaScript and C have similar rules,
+    you're probably used to this already.
     <p>
     Semicolons are also optional before the "}" marking the end of a block
     of code.
