@@ -218,7 +218,7 @@ static void merge_table(edj_t *old, edj_t *newload, char *key)
 		if (oldrow)
 			merge(oldrow, newrow);
 		else
-			edj_append(old, edj_copy(newload));
+			edj_append(old, edj_copy(newrow));
 	}
 }
 
