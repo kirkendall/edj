@@ -19,8 +19,9 @@ void edj_grid(edj_t *json, edjformat_t *format)
 	size_t	size;
 	char	hdrpad;
 	char	number[40];
-	char	*bar, *barface, *cellface;
+	char	*bar, *barface, *rowface, *cellface;
 	int	*widths, *pad;
+	enum { ALIGN_LEFT, ALIGN_RIGHT, ALIGN_CENTER, ALIGN_NONE } align;
 	edjformat_t tweaked;
 
 	/* If not a table, return 0 */
@@ -34,8 +35,8 @@ void edj_grid(edj_t *json, edjformat_t *format)
 	format = &tweaked;
 	if (!format->fp) /* Default output is stdout */
 		format->fp = stdout;
-	if (!isatty(fileno(format->fp))) /* Disable color if not a tty */
-		format->color = 0;
+	if (!isatty(fileno(format->fp))) /* Disable color and graphics if not a tty */
+		format->color = format->graphic = 0;
 
 	/* Collect statistics about the columns.  For deferred arrays,
 	 * we may want to limit the number of rows that we check.
@@ -63,6 +64,27 @@ void edj_grid(edj_t *json, edjformat_t *format)
 		/* Collect column statistics across all rows */
 		for (row = edj_first(json); row; row = edj_next(row))
 			explain = edj_explain(explain, row, 0);
+	}
+
+	/* Maybe delete info about hidden columns */
+	if (format->hidedot) {
+		edj_t *scan, *lag, *next;
+
+		for (lag = NULL, scan = explain->first; scan; scan = next) {
+			next = scan->next;
+			col = edj_by_key(scan, "key");
+			if (col && *col->text == '.') {
+				if (lag)
+					lag->next = next;
+				else
+					explain->first = next;
+				scan->next = NULL;
+				edj_free(scan);
+				EDJ_ARRAY_LENGTH(explain)--;
+			} else {
+				lag = scan;
+			}
+		}
 	}
 
 	/* Allocate arrays to hold padding tips. */
@@ -155,20 +177,88 @@ void edj_grid(edj_t *json, edjformat_t *format)
 				cellheight = edj_mbs_height(cell->text);
 				if (cellheight > rowheight)
 					rowheight = cellheight;
+			} else if (cell && cell->type == EDJ_OBJECT) {
+				/* If object with single non-hidden member,
+				 * then use that member's value.
+				 */
+				edj_t *t, *t2;
+				for (t2 = NULL, t = cell->first; t; t = t->next) {
+					if (t->text[0] != '.') {
+						if (t2) {
+							t2 = NULL;
+							break;
+						}
+						t2 = t;
+					}
+				}
+				if (t2 && t2->type == EDJ_STRING) {
+					cellheight = edj_mbs_height(cell->text);
+					cell = t2->first;
+				}
 			}
 		}
 
 		/* For each line of the row... */
 		for (line = 0; line < rowheight; line++) {
 
-			/* Choose the color */
+			/* Choose the colors.  For multi-line rows, we use a
+			 * version of the style name that has a leading '_'
+			 * which suppresses underlining, for all lines except
+			 * the last line.
+			 */
 			barface = (line == rowheight - 1 ? "gridline" : "_gridline");
-			cellface = (line == rowheight - 1 ? "gridcell" : "_gridcell");
+			rowface = (line == rowheight - 1 ? "gridcell" : "_gridcell");
 
 			/* Output this line of the row */
 			for (c = 0, col = edj_first(explain); col; c++, col = edj_next(col)) {
 				/* Fetch the cell */
 				cell = edj_by_key(row, edj_text_by_key(col, "key"));
+
+				/* If the value is an object containing a single
+				 * non-hidden member, then use that cell's
+				 * member instead.  Also, watch for a ".style"
+				 * and/or ".align" member.
+				 */
+				cellface = rowface;
+				align = ALIGN_NONE;
+				if (cell && cell->type == EDJ_OBJECT) {
+					edj_t *t, *t2;
+					for (t2 = NULL, t = cell->first; t; t = t->next) {
+						if (!strcasecmp(t->text, ".style") && t->first->type == EDJ_STRING)
+							text = t->first->text;
+						else if (!strcasecmp(t->text, ".align")) {
+							switch (*t->first->text) {
+							case 'l': case 'L':
+							case 'i': case 'I':
+							case '<':
+								align = ALIGN_LEFT;
+								break;
+							case 'r': case 'R':
+							case 'd': case 'D':
+							case '>':
+								align = ALIGN_RIGHT;
+								break;
+							case 'c': case 'C':
+							case 'm': case 'M':
+							case '=':
+								align = ALIGN_CENTER;
+								break;
+							}
+						} if (t->text[0] != '.') {
+							if (t2) {
+								t2 = NULL;
+								break;
+							}
+							t2 = t;
+						}
+					}
+					if (t2) {
+						cellface = text;
+						cell = t2->first;
+					}
+
+				}
+
 				/* Get its text and width.  Since strings can
 				 * be multi-line, they're handled differently.
 				 */
@@ -188,11 +278,13 @@ void edj_grid(edj_t *json, edjformat_t *format)
 						text = edj_is_table(cell) ? "[table]" : "[array]";
 					else if (cell->type == EDJ_OBJECT)
 						text = "{object}";
-					else if (cell->type == EDJ_NUMBER && !cell->text[0] && cell->text[1] == 'i')
-						snprintf(text = number, sizeof number, "%d", EDJ_INT(cell));
-					else if (cell->type == EDJ_NUMBER && !cell->text[0] && cell->text[1] == 'd')
-						snprintf(text = number, sizeof number, "%.*g", format->digits, EDJ_DOUBLE(cell));
-					else /* boolean or non-binary number */
+					else if (cell->type == EDJ_NUMBER && !cell->text[0] && cell->text[1] == 'i') {
+						if (sizeof number < snprintf(text = number, sizeof number, "%d", EDJ_INT(cell)))
+							text = "overflow";
+					} else if (cell->type == EDJ_NUMBER && !cell->text[0] && cell->text[1] == 'd') {
+						if (sizeof number < snprintf(text = number, sizeof number, "%.*g", format->digits, EDJ_DOUBLE(cell)))
+							text = "overflow";
+					} else /* boolean or non-binary number */
 						text = cell->text;
 
 					/* Get widths */
@@ -210,20 +302,38 @@ void edj_grid(edj_t *json, edjformat_t *format)
 				if (pad[c] >= 2)
 					edj_user_printf(format, cellface, "%*c", pad[c] >> 1, ' ');
 
+				/* If we haven't chosen an alignment yet
+				 * (via a ".align" member) then choose one now
+				 * based on the data type.
+				 */
+				if (align == ALIGN_NONE) {
+					if (!cell)
+						align = ALIGN_CENTER;
+					else if (cell->type == EDJ_STRING)
+						align = ALIGN_LEFT;
+					else if (cell->type == EDJ_NUMBER)
+						align = ALIGN_RIGHT;
+					else
+						align = ALIGN_CENTER;
+				}
+
 				/* Output the cell. Alignment depends on type */
-				if (cell && cell->type == EDJ_STRING) {
-					/* left-justify strings */
+				switch (align) {
+				case ALIGN_LEFT:
+					/* left-align the value */
 					if (size > 0)
 						edj_user_printf(format, cellface, "%.*s", (int)size, text);
 					if (width - wdata > 0)
 						edj_user_printf(format, cellface, "%*c", width - wdata, ' ');
-				} else if (cell && cell->type == EDJ_NUMBER) {
-					/* right-justify numbers */
+					break;
+				case ALIGN_RIGHT:
+					/* right-align the value */
 					if (width - wdata > 0)
 						edj_user_printf(format, cellface, "%*c", width - wdata, ' ');
 					edj_user_printf(format, cellface, "%s", text);
-				} else {
-					/* center everything else */
+					break;
+				default:
+					/* center the value */
 					if (width - wdata > 0)
 						edj_user_printf(format, cellface, "%*c", (width - wdata + 1) >> 1, ' ');
 					edj_user_printf(format, cellface, "%s", text);

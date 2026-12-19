@@ -88,7 +88,7 @@ static char *global_name_generator(const char *text, int state)
  *   - a key in edj_config
  *   - a key in edj_config.interactive
  *   - the prefix "no" on either of those keys, if boolean
- *   - an element in a "*-list" array in either of those places
+ *   - an element in a ".list-*" array in either of those places
  * Note that the latter could be something like "on green" but since "green"
  * is also an possibility, we don't need to be smart about that.
  */
@@ -124,12 +124,12 @@ static char *config_name_generator(const char *text, int state)
 		scan = section->first;
 	}
 
-	/* Loop until we find EITHER a matching partial name, or a "*-list"
+	/* Loop until we find EITHER a matching partial name, or a ".list-*"
 	 * array.  For the array, scan for matching elements.
 	 */
 	while (scan) {
-		/* Is this an "-list" array? */
-		if (scan->first->type == EDJ_ARRAY && edj_mbs_like(scan->text, "%-list")) {
+		/* Is this a ".list-" array? */
+		if (scan->first->type == EDJ_ARRAY && edj_mbs_like(scan->text, ".list-%")) {
 			/* Scan the elements.  If not resuming an earlier scan
 			 * then start at the array's first element.
 			 */

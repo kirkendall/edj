@@ -83,6 +83,18 @@
       <li>It's beautiful!
     </ul>
 
+    <h3>Why hide members that start with "."?</h3>
+    <ul>
+      <li>Sometimes it's handy to have meta-data
+          (e.g. to control the appearance of table cells),
+          and we need a place to store it that is accessible to scripts.
+          Special member keys seem like the obvious choice.
+      <li>We don't want meta-data cluttering up our view of the actual data.
+      <li>JSON documents rarely use keys that start with ".".
+      <li>Linux normally hides filenames that start with "." so this is fairly
+          intuitive for Linux users.
+    </ul>
+
     <h3>Why plugins?</h3>
     <ul>
       <li>Security - don't load shell or network support if you don't need it.
@@ -141,6 +153,15 @@
           They might not remember all of the details or available features.
           AI can help.
       <li>It's all the rage.  So trendy!
+    </ul>
+
+    <h3>Why do links in the HTML documentation always reload the whole page?</h3>
+    <ul>
+      <li>This way, the browser's address bar always shows the full URL of
+          the page you're viewing.
+          This makes it easy to bookmark them, or share them.
+          If links only loaded the main iframe within the page,
+          then the address bar would continue to show the URL of the home page.
     </ul>
 
     <h3>Why does the C library implement arrays as a linked list?</h3>

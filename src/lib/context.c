@@ -244,21 +244,23 @@ static edj_t *stdcurrent(const char *key)
 				localtm.tm_min,
 				localtm.tm_sec);
 		} else if (!strcasecmp(key, "current_datetime")) {
-			snprintf(buf, sizeof buf, "%04d-%02d-%02dT%02d:%02d:%02d",
+			if (sizeof buf <= snprintf(buf, sizeof buf, "%04d-%02d-%02dT%02d:%02d:%02d",
 				localtm.tm_year + 1900,
 				localtm.tm_mon + 1,
 				localtm.tm_mday,
 				localtm.tm_hour,
 				localtm.tm_min,
-				localtm.tm_sec);
+				localtm.tm_sec))
+				strcpy(buf, "overflow");
 		} else if (!strcasecmp(key, "current_timestamp")) {
-			snprintf(buf, sizeof buf, "%04d-%02d-%02dT%02d:%02d:%02dZ",
+			if (sizeof buf <= snprintf(buf, sizeof buf, "%04d-%02d-%02dT%02d:%02d:%02dZ",
 				utctm.tm_year + 1900,
 				utctm.tm_mon + 1,
 				utctm.tm_mday,
 				utctm.tm_hour,
 				utctm.tm_min,
-				utctm.tm_sec);
+				utctm.tm_sec))
+				strcpy(buf, "overflow");
 		} else /* current_tz */ {
 			int hours, minutes;
 
@@ -544,9 +546,10 @@ edj_t *edj_context_file(edjcontext_t *context, const char *filename, int writabl
 				bits = st.st_mode & 0007;
 			if (i == 0) {
 				localtime_r(&st.st_mtime, &tm);
-				snprintf(isobuf, sizeof isobuf, "%04d-%02d-%02dT%02d:%02d:%02d",
+				if (sizeof isobuf <= snprintf(isobuf, sizeof isobuf, "%04d-%02d-%02dT%02d:%02d:%02d",
 					tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
-					tm.tm_hour, tm.tm_min, tm.tm_sec);
+					tm.tm_hour, tm.tm_min, tm.tm_sec))
+					strcpy(isobuf, "overflow");;
 			} else
 				*isobuf = '\0';
 

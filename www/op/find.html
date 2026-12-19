@@ -65,7 +65,7 @@
 	<samp>
 	  <table>
 	    <tr><th>index</th><th>value</th><th>expr</th></tr>
-	    <tr><td>1</td><td>{object}</td><td>[1]</td></tr>
+	    <tr><td>1</td><td>2.5</td><td>[1]</td></tr>
 	  </table>
 	</samp>
         The left operand is a simple table.
@@ -76,6 +76,21 @@
         The result lists one place it found a non-integer "a".
         Since no nested objects were encountered,
         this match has no "key" column.
+        <p>
+        Another tricky (but useful) thing to note is that when the "grid" table
+        format sees cell containing an object with a single member, it displays
+        the value of that member instead of just "{object}".
+        That's why the "value" column shows "2.5".
+      </div>
+
+      <div class="example">
+	<kbd>[{a:1},{a:2.5},{a:3}] @ this != round(this)</kbd>
+	<samp>[]</samp>
+        You might expect it to find the 2.5, instead of the object containing
+        a:2.5 as in the previous example.
+        However, the <tt>@</tt> operator only evaluates the
+        right hand expressions for arrays or objects, not for numbers,
+        so we find nothing.
       </div>
 
     </details>
@@ -92,19 +107,40 @@
 
         <li>The "value" column will usually just show "{object}", "{array}"
             or "{table}".
-            In some cases it may be helpful to use
+            If it is an object containing a single member, then it will
+            automatically show the value of that member instead.
+            For larger objects it may be helpful to use
             <a target="_PARENT" href="../index.html?f=unroll">unroll()</a>
             on the <tt>value</tt> column.
 	    <div class="example">
-	      <kbd>( [{a:1},{a:2.5},{a:3}] @ a != round(a) ).unroll("value")</kbd>
+	      <kbd>[{a:1,b:null},{a:2.5,b:null},{a:3,b:null}] @ a != round(a)</kbd>
 	      <samp>
 		<table>
-		  <tr><th>index</th><th>a</th><th>expr</th></tr>
-		  <tr><td>1</td><td>2.5</td><td>[1]</td></tr>
+		  <tr><th>index</th><th>value</th><th>expr</th></tr>
+		  <tr><td>1</td><td>{object}</td><td>[1]</td></tr>
 		</table>
 	      </samp>
-	      The <tt>value</tt> column is replaced by columns representing the
-	      members of the value.  In this example, the only member is <tt>a</tt>.
+	      <kbd>[{a:1,b:null},{a:2.5,b:null},{a:3,b:null}] @ a != round(a) ..unroll("value")</kbd>
+	      <samp>
+		<table>
+		  <tr><th>index</th><th>a</th><th>b</th><th>expr</th></tr>
+		  <tr><td>1</td><td>2.5</td><td>null</td><td>[1]</td></tr>
+		</table>
+	      </samp>
+	      The first example finds the object containing "2.5" but displays
+	      it as "{object}" since it has multiple members.
+	      The second example unrolls the "value" column,
+	      replacing it with the members of that object.
+	      <p>
+	      Note that we used the low-precedence
+	      "<a target="_PARENT" href="../index.html?op=dot">..</a>" operator
+	      before the
+	      <a target="_PARENT" href="../index.html?f=unroll">unroll()</a>
+	      function.
+	      If we used the high-precedence
+	      "<a target="_PARENT" href="../index.html?op=dot">.</a>" operator,
+	      we would have had to wrap the original expression in parentheses
+	      to get the same effect.
 	    </div>
 
       </ul>

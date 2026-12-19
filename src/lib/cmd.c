@@ -518,7 +518,7 @@ void edj_cmd_free(edjcmd_t *cmd)
 static edjcmd_t *parse_function_as_command(edjsrc_t *src)
 {
 	char	*name;
-	edjcalc_t *args = NULL, *arg, *fcall;
+	edjcalc_t *args, *arg, *fcall;
 	edjfunc_t *func;
 	const char *err;
 	edjsrc_t localsrc = *src;
@@ -543,10 +543,6 @@ static edjcmd_t *parse_function_as_command(edjsrc_t *src)
 	if (!func || (func->jfoptions & EDJFUNC_COMMAND) == 0)
 		return NULL;
 
-	/* If aggregate function, then fail */
-	if (func->agfn)
-		return NULL;
-
 	/* Were any parenthesized arguments defined? */
 	args = NULL;
 	if (!func->args) {
@@ -567,8 +563,10 @@ static edjcmd_t *parse_function_as_command(edjsrc_t *src)
 		localsrc.str += len;
 		args = edj_calc_list(args, edj_calc_literal(literal));
 	} else if (!*localsrc.str || *localsrc.str == ';' || *localsrc.str == '}') {
-		/* Args expected but not given, assume "true" */
-		args = edj_calc_list(args, edj_calc_literal(edj_boolean(1)));
+		/* Args expected but not given, use defaults or true/null */
+		edj_t *scan;
+		for (scan = func->userparams->first; scan; scan = scan->next)
+			args = edj_calc_list(args, edj_calc_literal(edj_copy(scan->first)));
 	} else {
 		/* Parse a comma-delimited list of arguments, building an
 		 * array generator to use as the function argument list.

@@ -118,6 +118,7 @@ static edj_t *jfn_gap(edj_t *args, void *agdata);
 static edj_t *jfn_sleep(edj_t *args, void *agdata);
 static edj_t *jfn_writeJSON(edj_t *args, void *agdata);
 static edj_t *jfn_netrc(edj_t *args, void *agdata);
+static edj_t *jfn_dotKey(edj_t *args, void *agdata);
 
 /* Forward declarations of the built-in aggregate functions */
 static edj_t *jfn_count(edj_t *args, void *agdata);
@@ -231,8 +232,9 @@ static edjfunc_t gap_jf         = {&wrap_jf,        "gap",      "Find gaps in an
 static edjfunc_t sleep_jf       = {&gap_jf,         "sleep",	"Pause execution for a given duration",		"seconds:number|period",	"number",	jfn_sleep};
 static edjfunc_t writeJSON_jf   = {&sleep_jf,       "writeJSON","Write data out to a JSON file",		"data:any, filename:string",	"null",		jfn_writeJSON};
 static edjfunc_t netrc_jf       = {&writeJSON_jf,   "netrc",    "Extract password from ~/.netrc",		"domainname:string=null, user:string=null",	"table|null",		jfn_netrc};
+static edjfunc_t dotkey_jf       = {&netrc_jf,      "dotKey",   "Manipulate \".key\" to hide/show members",	"data:any, action:string=\"\"",	"any",		jfn_dotKey};
 
-static edjfunc_t count_jf       = {&netrc_jf,       "count",	"Count items",					"val:any|*",			"number",	jfn_count, jag_count, sizeof(long)};
+static edjfunc_t count_jf       = {&dotkey_jf,      "count",	"Count items",					"val:any|*",			"number",	jfn_count, jag_count, sizeof(long)};
 static edjfunc_t rowNumber_jf   = {&count_jf,       "rowNumber","Generate a series of incrementing numbers",	"format:string",		"number|string",jfn_rowNumber, jag_rowNumber, sizeof(int)};
 static edjfunc_t min_jf         = {&rowNumber_jf,   "min",	"Find the smallest value",			"val:number|string, marker?:any","number|string|any",	jfn_min,   jag_min, sizeof(agmaxdata_t), EDJFUNC_EDJFREE | EDJFUNC_FREE};
 static edjfunc_t max_jf         = {&min_jf,         "max",	"Find the largest value",			"val:number|string, marker?:any","number|string|any",	jfn_max,   jag_max, sizeof(agmaxdata_t), EDJFUNC_EDJFREE | EDJFUNC_FREE};
@@ -3454,6 +3456,24 @@ static edj_t *jfn_netrc(edj_t *args, void *agdata)
 	return result;
 }
 
+/* Manipulate ".key" to hide/show members */
+static edj_t *jfn_dotKey(edj_t *args, void *agdata)
+{
+	edj_t *result;
+
+	/* First argument may be anything.  Second must be a string */
+	if (!args->first->next || args->first->next->type != EDJ_STRING)
+		return edj_error_null(NULL, "dotKeyAction:The second argument to %s() must be a string", "dotKey");
+
+	/* We'll be returning a modified copy of args->first */
+	result = edj_copy(args->first);
+
+	/* Apply the requested change */
+	edj_dot_key(result, args->first->next->text);
+
+	/* Return it */
+	return result;
+}
 
 /**************************************************************************
  * The following are aggregate functions.  These are implemented as pairs *

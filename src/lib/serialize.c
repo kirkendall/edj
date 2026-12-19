@@ -22,10 +22,19 @@ static size_t jcseriallen(edj_t *json, char *buf, edjformat_t *format)
 		len = 2; /* for the opening and closing brackets/braces */
 		for (scan = json->first; scan; scan = scan->next) /* object */
 		{
+			/* Skip it if format->hidedot and key starts with "." */
+			if (format->hidedot && *json->text == '.')
+				continue;
+
+			/* Add the key and its value */
 			sublen = jcseriallen(scan, buf, format);
 			if (buf) buf += sublen;
 			len += sublen;
-			if (!edj_is_last(scan))
+
+			/* Add a comma, unless last (non-hidden) member */
+			while (format->hidedot && *scan->text == '.' && scan->next)
+				scan = scan->next;
+			if (scan->next)
 			{
 				len++; /* for the comma between members */
 				if (buf) *buf++ = ',';
@@ -76,10 +85,13 @@ static size_t jcseriallen(edj_t *json, char *buf, edjformat_t *format)
 		break;
 
 	  case EDJ_NUMBER:
-		if (json->text[0] == '\0' && json->text[1] == 'i')
-			snprintf(tmp = number, sizeof number, "%i", EDJ_INT(json));
-		else if (json->text[0] == '\0' && json->text[1] == 'd')
-			snprintf(tmp = number, sizeof number, "%.*g", format->digits, EDJ_DOUBLE(json));
+		if (json->text[0] == '\0' && json->text[1] == 'i') {
+			if (sizeof number <= snprintf(tmp = number, sizeof number, "%i", EDJ_INT(json)))
+				strcpy(number, "overflow");
+		} else if (json->text[0] == '\0' && json->text[1] == 'd') {
+			if (sizeof number <= snprintf(tmp = number, sizeof number, "%.*g", format->digits, EDJ_DOUBLE(json)))
+				strcpy(number, "overflow");
+		}
 		else
 			tmp = json->text;
 		len += strlen(tmp);

@@ -884,7 +884,7 @@ static edjcalc_t *jcalloc(token_t *token)
 		/* Choose the default syntax (basic or extended) from the
 		 * config.regex option
 		 */
-		if (edj_by_key(edj_config, "regex")->text[0] == 'e')
+		if (edj_by_key(edj_config, "defaultRegex")->text[0] == 'e')
 			reflags |= REG_EXTENDED;
 
 		/* Scan flags for "i", "b", "e" and/or "g" */

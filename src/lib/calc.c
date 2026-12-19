@@ -323,6 +323,7 @@ static void cleanag(edjfunc_t *jf, void *agdata)
 			fclose(fp);
 	}
 }
+
 /* If calc uses aggregates, then allocate storage space for them and return
  * a pointer to that... or if existingag is non-NULL then reset it and return
  * it.  Otherwise return NULL to indicate that no aggregates are used.
@@ -1613,10 +1614,10 @@ edj_t *edj_calc(edjcalc_t *calc, edjcontext_t *context, void *agdata)
 				if (edj_is_table(right)) {
 					/* If single column, check value */
 					for (scan = edj_first(right); scan; scan = edj_next(scan)) {
-						if (scan->first->first
-						 && scan->first->first->type == EDJ_STRING
-						 && scan->first->next == NULL /* object */
-						 && !edj_mbs_casecmp(left->text, scan->first->first->text))
+						found = edj_is_single_member(scan);
+						if (found
+						 && found->type == EDJ_STRING
+						 && !edj_mbs_casecmp(left->text, found->text))
 							break;
 					}
 				} else {
@@ -1631,8 +1632,9 @@ edj_t *edj_calc(edjcalc_t *calc, edjcontext_t *context, void *agdata)
 			} else if (left->type == EDJ_NUMBER && edj_is_table(right)) {
 				/* If single column, compare to value */
 				for (scan = edj_first(right); scan; scan = edj_next(scan)) {
-					if (scan->first->next == NULL /* object */
-					 && edj_equal(left, scan->first->first))
+					found = edj_is_single_member(scan);
+					if (found
+					 && edj_equal(left, found))
 						break;
 				}
 			} else {

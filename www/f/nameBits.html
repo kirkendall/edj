@@ -83,8 +83,11 @@
         have a non-zero value.
         This means you can use the member name as though it was a boolean.
         <div class="example">
-	  <div class="calc">nameBits(13, ["bold","italic",["sub","super","base"]]).bold ? "heavy" : "light"</div>
-	  <div class="result">"heavy"</div>
+	  <kbd>nameBits(13, ["bold","italic",["sub","super","base"]]).bold ? "heavy" : "light"</kbd>
+	  <samp>"heavy"</samp>
+	  We decode 13 to an object, and then test it for a "bold" member.
+	  "bold" is the 1's bit, and it is set in 13, so the object will contain
+	  a bold:1 member which is treated like <tt>true</tt>.
         </div>
 
         <li>Passing a negative number will always return all of the bits,
@@ -94,7 +97,7 @@
 	  <kbd>nameBits(-1, ["A","B","C",["d","e","f","g","h"],"I","J"])</kbd>
 	  <samp>{"A":1,"B":2,"C":4,"I":64,"J":128}</samp>
 	  The lowercase letters are missing in this result because
-	  no bitpattern was provided for all-1's in the subarray.
+	  no bit pattern was provided for all-1's in the subarray.
 	</div>
 
       </ul>

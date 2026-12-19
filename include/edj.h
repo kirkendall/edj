@@ -73,6 +73,7 @@ typedef struct {
 	short	oneline;/* Force compact output if shorter than this */
 	short	digits;	/* precision for floating point output */
 	char	table[20];/* Table output: csv/shell/grid/json */
+	char	hidedot;/* suppress output of members that start with "." */
 	char	string;	/* unquoted string output */
 	char	pretty;	/* Pretty-print JSON */
 	char	elem;	/* one element per line */
@@ -327,6 +328,7 @@ extern edj_t *edj_array_flat(edj_t *array, int depth);
 extern edj_t *edj_unroll(edj_t *table, edj_t *nestlist);
 extern edj_t *edj_array_group_by(edj_t *array, edj_t *orderby);
 extern int edj_walk(edj_t *json, int (*callback)(edj_t *, void *), void *data);
+extern void edj_dot_key(edj_t *data, const char *action);
 
 /* Binary files */
 typedef enum {
@@ -399,6 +401,7 @@ extern int edj_is_date(edj_t *json);
 extern int edj_is_time(edj_t *json);
 extern int edj_is_datetime(edj_t *json);
 extern int edj_is_period(edj_t *json);
+extern edj_t *edj_is_single_member(const edj_t *json);
 extern int edj_is_deferred_array(const edj_t *arr);
 extern int edj_is_deferred_element(const edj_t *elem);
 extern int edj_equal(edj_t *j1, edj_t *j2);
@@ -680,7 +683,7 @@ void edj_user_write(edjformat_t *format, const char *style, const char *text, si
 void edj_user_printf(edjformat_t *format, const char *style, const char *fmt, ...);
 void edj_user_ch(int ch);
 int edj_user_result(edj_t *result);
-void edj_user_hook(int (*handler)(edj_t *jface, int newface, const char *text, size_t len));
+void edj_user_hook(int (*handler)(const char *style, edj_t *jface, int isnewstyle, const char *text, size_t len));
 void edj_user_result_hook(int (*handler)(edj_t *result));
 
 /****************************************************************************/

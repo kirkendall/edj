@@ -52,7 +52,7 @@
         <td>b<br>e</td>
         <td>
           Forces the use of POSIX "basic" or "extended" syntax for this
-          regular expression, overriding the "regex" setting.
+          regular expression, overriding the "defaultRegex" setting.
           Mostly this affects when you need to use backslash characters.
 	</td>
       </tr>
@@ -94,9 +94,9 @@
           text that matched each subexpression and use it when constructing
           replacement text.
       <li>POSIX defines "basic" and "extended" syntax for regular expressions.
-          edj has a "regex" option to control which syntax it uses, when no
-          explicit "b" or "e" flag is given.  The option defaults to "extended"
-          because that's closer to JavaScript.
+          edj has a "defaultRegex" option to control which syntax it uses,
+          when no explicit "b" or "e" flag is given.  The option defaults to
+          "extended" because that's closer to JavaScript.
           However, "basic" is closer to what the <b>grep</b> and <b>vi</b>
           programs use so you may be more familiar with that.
     </ul>

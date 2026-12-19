@@ -31,7 +31,7 @@ static FILE *outfp;		/* stdout or stderr, depending on style */
 static int didesc;		/* boolean: Are attributes current set? */
 
 /* This stores a pointer to a function to intercept user output, or NULL */
-static int (*user_hook)(edj_t *format, int newformat, const char *text, size_t len);
+static int (*user_hook)(const char *style, edj_t *format, int isnewstyle, const char *text, size_t len);
 
 /* This stores a pointer to a function to handle the result of a stand-alone
  * expression.  Some user interfaces will use this to display the result in a
@@ -131,7 +131,7 @@ static void esc(char *buf, edj_t *style, int nounderlined)
 /* Write text in a given style. */
 void edj_user_write(edjformat_t *format, const char *style, const char *text, size_t len)
 {
-	int	newstyle;
+	int	isnewstyle;
 	int	nounderline = 0;
 	char	escbuf[32];
 
@@ -144,10 +144,10 @@ void edj_user_write(edjformat_t *format, const char *style, const char *text, si
 	/* If given a style name, and it's different from what we have now,
 	 * then look it up.
 	 */
-	newstyle = 0;
+	isnewstyle = 0;
 	if (!style && !curstyle)
 		style = "normal";
-	if (!curstyle || (style && strcmp(style, curstyle))) {
+	if (!curstyle || strcmp(style, curstyle)) {
 		/* If we're using escape sequences to change styles, and we
 		 * did indeed send one, then turn off that style now.
 		 */
@@ -157,28 +157,28 @@ void edj_user_write(edjformat_t *format, const char *style, const char *text, si
 		}
 
 		/* Look up the new style.  If prefixed with "_" then inhibit
-		 * underlining.  Note that the style name does not come from
-		 * a script or user input; we can trust it to be the name of
-		 * an existing style so edj_config_style(...NULL) will *NOT*
-		 * create a new style.
+		 * underlining.
 		 */
-		newstyle = 1;
+		isnewstyle = 1;
 		curstyle = style;
 		nounderline = 0;
 		if (*style == '_') {
 			nounderline = 1;
-			style++;
+			jstyle = edj_config_style(style + 1, NULL);
+		} else {
+			jstyle = edj_config_style(style, NULL);
 		}
-		jstyle = edj_config_style(style, NULL);
 
 		/* If the user interface supports writing to stdout/stderr,
 		 * then choose which one to write to, based on style.stderr.
 		 */
 		outfp = (edj_is_true(edj_by_key(jstyle, "stderr"))) ? stderr : stdout;
+	} else if (*style == '_') {
+		nounderline = 1;
 	}
 
 	/* If there's a hook, give it a shot */
-	if (user_hook && (*user_hook)(jstyle, newstyle, text, len))
+	if (user_hook && (*user_hook)(style, jstyle, isnewstyle, text, len))
 		return;
 
 	/* Nope, we need to do this the old-school way */
@@ -296,7 +296,7 @@ void edj_user_ch(int ch)
 		return;
 
 	/* Give the hook a chance, if there is one.  Else just write it */
-	if (!user_hook || (*user_hook)(jstyle, 0, buf, used))
+	if (!user_hook || (*user_hook)(curstyle, jstyle, 0, buf, used))
 		fwrite(buf, 1, used, outfp);
 	used = 0;
 }
@@ -322,7 +322,7 @@ int edj_user_result(edj_t *result)
  * stdout/stderr.  The handler returns 0 normally, of 1 if the text should be
  * output in the normal manner (by writing to stdout/stderr).
  */
-void edj_user_hook(int (*handler)(edj_t *jstyle, int newstyle, const char *text, size_t len))
+void edj_user_hook(int (*handler)(const char *style, edj_t *jstyle, int isnewstyle, const char *text, size_t len))
 {
 	user_hook = handler;
 }
