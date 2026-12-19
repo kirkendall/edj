@@ -149,16 +149,9 @@ edj_t *edj_plugin_load(const char *name)
 
 	/* Look for a binary plugin */
 #ifdef STATICPLUGINS
-	binfile = malloc(8 + strlen(name));
-	sprintf(binfile, "static %s", name);
-	if (!dlopen(binfile, 0)) {
-		free(binfile);
-		binfile = NULL;
-	}
+	binfile = strdup("static");
 #else
 	binfile = edj_file_path("plugin",name,".so");
-	if (!binfile)
-		binfile = edj_file_path("plugin",name,".so");
 #endif
 
 	/* Look for a script file */

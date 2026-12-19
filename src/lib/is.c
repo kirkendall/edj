@@ -199,3 +199,31 @@ int edj_is_period(edj_t *json)
 		return 0;
 	return 1;
 }
+
+/* If given an object with a single non-dotted column, return that column's
+ * value.  Otherwise return NULL.
+ */
+edj_t *edj_is_single_member(const edj_t *json)
+{
+	edj_t	*mem, *found;
+
+	/* Reject if not an object */
+	if (!json || json->type != EDJ_OBJECT)
+		return NULL;
+
+	/* Scan for exactly one member with a non-dotted key */
+	for (found = NULL, mem = json->first; mem; mem = mem->next) {
+		if (*mem->text != '.') {
+			if (found) /* second non-dotted key? */
+				return NULL;
+			found = mem;
+		}
+	}
+
+	/* If a single non-dotted member was found, return its value.
+	 * Else return NULL.
+	 */
+	if (found)
+		return found->first;
+	return NULL;
+}

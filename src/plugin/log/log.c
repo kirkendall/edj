@@ -16,10 +16,10 @@
  */
 static char *config = "{"
 	"\"dir\":\"\","
-	"\"name-list\":[\"tty\",\"edjcalc\"],"
+	"\".list-name\":[\"tty\",\"edjcalc\"],"
 	"\"name\":\"edjcalc\","
 	"\"ext\":\".log\","
-	"\"rollover-list\":[\"daily\",\"size\",\"never\"],"
+	"\".list-rollover\":[\"daily\",\"size\",\"never\"],"
 	"\"rollover\":\"never\","
 	"\"bytes\":100000,"
 	"\"keep\":10,"

@@ -83,6 +83,18 @@
       <li>It's beautiful!
     </ul>
 
+    <h3>Why hide members that start with "."?</h3>
+    <ul>
+      <li>Sometimes it's handy to have meta-data
+          (e.g. to control the appearance of table cells),
+          and we need a place to store it that is accessible to scripts.
+          Special member keys seem like the obvious choice.
+      <li>We don't want meta-data cluttering up our view of the actual data.
+      <li>JSON documents rarely use keys that start with ".".
+      <li>Linux normally hides filenames that start with "." so this is fairly
+          intuitive for Linux users.
+    </ul>
+
     <h3>Why plugins?</h3>
     <ul>
       <li>Security - don't load shell or network support if you don't need it.

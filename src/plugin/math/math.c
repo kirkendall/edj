@@ -22,7 +22,7 @@ static edj_t *common(edj_t *args, char *name)
 		arg = arg->next;
 
 	/* Must be a single number */
-	if (arg->type != EDJ_NUMBER || arg->next)
+	if (!arg || arg->type != EDJ_NUMBER || arg->next)
 		return edj_error_null(NULL, "The %s() function expects single number as its argument", name);
 
 	/* Convert to binary */
@@ -236,7 +236,7 @@ static edj_t *jfn_atan2(edj_t *args, void *agdata)
 		arg = arg->next;
 
 	/* Must be two numbers */
-	if (arg->type != EDJ_NUMBER || !arg->next || arg->next->type != EDJ_NUMBER || arg->next->next)
+	if (!arg || arg->type != EDJ_NUMBER || !arg->next || arg->next->type != EDJ_NUMBER || arg->next->next)
 		return edj_error_null(NULL, "The %s() function expects two numbers number as its arguments", "atan2");
 
 	/* Convert to binary */
@@ -264,8 +264,10 @@ static edj_t *jfn_hypot(edj_t *args, void *agdata)
 
 	/* Skip over the Math object, if given */
 	arg = args->first;
-	if (arg->type == EDJ_OBJECT)
+	if (arg && arg->type == EDJ_OBJECT)
 		arg = arg->next;
+	if (!arg)
+		goto BadArgs;
 
 	/* If given a single number, just return its absolute value */
 	if (arg->type == EDJ_NUMBER && !arg->next)
@@ -276,6 +278,8 @@ static edj_t *jfn_hypot(edj_t *args, void *agdata)
 
 	/* Sum up the squares of the arguments. */
 	for(sumsquared = 0; arg && errno == 0; arg = arg->next) {
+		if (arg->type != EDJ_NUMBER)
+			goto BadArgs;
 		d = edj_double(arg);
 		sumsquared += d * d;
 	}
@@ -292,7 +296,7 @@ static edj_t *jfn_hypot(edj_t *args, void *agdata)
 	return edj_from_double(d);
 
 BadArgs:
-	return edj_error_null(NULL, "The %s() function expects at least two numbers number as its arguments", "hypot");
+	return edj_error_null(NULL, "The %s() function expects at least one numbers number as its arguments", "hypot");
 }
 
 static edj_t *jfn_pow(edj_t *args, void *agdata)
@@ -306,7 +310,7 @@ static edj_t *jfn_pow(edj_t *args, void *agdata)
 		arg = arg->next;
 
 	/* Must be two numbers */
-	if (arg->type != EDJ_NUMBER || !arg->next || arg->next->type != EDJ_NUMBER || arg->next->next)
+	if (!arg || arg->type != EDJ_NUMBER || !arg->next || arg->next->type != EDJ_NUMBER || arg->next->next)
 		return edj_error_null(NULL, "The %s() function expects two numbers number as its arguments", "pow");
 
 	/* Convert to binary */
@@ -337,29 +341,29 @@ char *pluginmath()
 	/* Register the functions */
 	edj_calc_function_hook("math", "acos", "Inverse cosine", "n:number", "number", jfn_acos);
 	edj_calc_function_hook("math", "acosh", "inverse hyperbolic cosine", "n:number", "number", jfn_acosh);
-	edj_calc_function_hook( "math ", "asin ", "Inverse sine ", "n:number ", "number ", jfn_asin);
-	edj_calc_function_hook( "math ", "asinh ", "Inverse hyperbolic sine ", "n:number ", "number ", jfn_asinh);
-	edj_calc_function_hook( "math ", "atan ", "Inverse tangent ", "n:number ", "number ", jfn_atan);
-	edj_calc_function_hook( "math ", "atanh ", "Inverse hyperbolic tangent ", "n:number ", "number ", jfn_atanh);
-	edj_calc_function_hook( "math ", "cbrt ", "Cube root ", "n:number ", "number ", jfn_cbrt);
-	edj_calc_function_hook( "math ", "ceil ", "Ceiling (round up) ", "n:number ", "number ", jfn_ceil);
-	edj_calc_function_hook( "math ", "cos ", "Cosine ", "n:number ", "number ", jfn_cos);
-	edj_calc_function_hook( "math ", "cosh ", "Hyperbolic cosine ", "n:number ", "number ", jfn_cosh);
-	edj_calc_function_hook( "math ", "exp ", "Exponent (Math.E raised to the power n) ", "n:number ", "number ", jfn_exp);
-	edj_calc_function_hook( "math ", "floor ", "Floor (round down) ", "n:number ", "number ", jfn_floor);
-	edj_calc_function_hook( "math ", "log ", "Natural logarithm ", "n:number ", "number ", jfn_log);
-	edj_calc_function_hook( "math ", "log10 ", "Base-10 logarithm ", "n:number ", "number ", jfn_log10);
-	edj_calc_function_hook( "math ", "log2 ", "Base-2 logarithm ", "n:number ", "number ", jfn_log2);
-	edj_calc_function_hook( "math ", "round ", "Round to nearest integer ", "n:number ", "number ", jfn_round);
-	edj_calc_function_hook( "math ", "sin ", "Sine ", "n:number ", "number ", jfn_sin);
-	edj_calc_function_hook( "math ", "sinh ", "Hyperbolic sine ", "n:number ", "number ", jfn_sinh);
-	edj_calc_function_hook( "math ", "sqrt ", "Square root ", "n:number ", "number ", jfn_sqrt);
-	edj_calc_function_hook( "math ", "tan ", "Tangent ", "n:number ", "number ", jfn_tan);
-	edj_calc_function_hook( "math ", "trunc ", "Hyperbolic tangent ", "n:number ", "number ", jfn_trunc);
+	edj_calc_function_hook( "math", "asin", "Inverse sine", "n:number", "number", jfn_asin);
+	edj_calc_function_hook( "math", "asinh", "Inverse hyperbolic sine", "n:number", "number", jfn_asinh);
+	edj_calc_function_hook( "math", "atan", "Inverse tangent", "n:number", "number", jfn_atan);
+	edj_calc_function_hook( "math", "atanh", "Inverse hyperbolic tangent", "n:number", "number", jfn_atanh);
+	edj_calc_function_hook( "math", "cbrt", "Cube root", "n:number", "number", jfn_cbrt);
+	edj_calc_function_hook( "math", "ceil", "Ceiling (round up)", "n:number", "number", jfn_ceil);
+	edj_calc_function_hook( "math", "cos", "Cosine", "n:number", "number", jfn_cos);
+	edj_calc_function_hook( "math", "cosh", "Hyperbolic cosine", "n:number", "number", jfn_cosh);
+	edj_calc_function_hook( "math", "exp", "Exponent (Math.E raised to the power n)", "n:number", "number", jfn_exp);
+	edj_calc_function_hook( "math", "floor", "Floor (round down)", "n:number", "number", jfn_floor);
+	edj_calc_function_hook( "math", "log", "Natural logarithm", "n:number", "number", jfn_log);
+	edj_calc_function_hook( "math", "log10", "Base-10 logarithm", "n:number", "number", jfn_log10);
+	edj_calc_function_hook( "math", "log2", "Base-2 logarithm", "n:number", "number", jfn_log2);
+	edj_calc_function_hook( "math", "round", "Round to nearest integer", "n:number", "number", jfn_round);
+	edj_calc_function_hook( "math", "sin", "Sine", "n:number", "number", jfn_sin);
+	edj_calc_function_hook( "math", "sinh", "Hyperbolic sine", "n:number", "number", jfn_sinh);
+	edj_calc_function_hook( "math", "sqrt", "Square root", "n:number", "number", jfn_sqrt);
+	edj_calc_function_hook( "math", "tan", "Tangent", "n:number", "number", jfn_tan);
+	edj_calc_function_hook( "math", "trunc", "Hyperbolic tangent", "n:number", "number", jfn_trunc);
 
-	edj_calc_function_hook( "math ", "atan2 ", "Angle to a given point ", "y:number, x:number ", "number ", jfn_atan2);
-	edj_calc_function_hook( "math ", "hypot ", "Hypotenuse (square root of sum of squares) ", "n1:number, ... ", "number ", jfn_hypot);
-	edj_calc_function_hook( "math ", "pow ", "Raise base to a given power ", "base:number, power:number ", "number ", jfn_pow);
+	edj_calc_function_hook( "math", "atan2", "Angle to a given point", "y:number, x:number", "number", jfn_atan2);
+	edj_calc_function_hook( "math", "hypot", "Hypotenuse (square root of sum of squares)", "n1:number, ...", "number", jfn_hypot);
+	edj_calc_function_hook( "math", "pow", "Raise base to a given power", "base:number, power:number", "number", jfn_pow);
 
 	/* Insert constants into the Math object */
 	math = edj_by_key(edj_system, "Math");

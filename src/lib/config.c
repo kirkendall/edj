@@ -13,7 +13,8 @@ static const char *defaultconfig = "{"
 		"\"oneline\":70,"
 		"\"digits\":12,"
 		"\"table\":\"grid\","
-		"\"table-list\":[\"json\",\"grid\",\"sh\"],"
+		"\".list-table\":[\"json\",\"grid\",\"sh\"],"
+		"\"hidedot\":true,"
 		"\"string\":false,"
 		"\"pretty\":true,"
 		"\"elem\":false,"
@@ -31,7 +32,8 @@ static const char *defaultconfig = "{"
 		"\"oneline\":0,"
 		"\"digits\":12,"
 		"\"table\":\"json\","
-		"\"table-list\":[\"json\",\"grid\",\"sh\"],"
+		"\".list-table\":[\"json\",\"grid\",\"sh\"],"
+		"\"hidedot\":true,"
 		"\"string\":false,"
 		"\"pretty\":false,"
 		"\"elem\":false,"
@@ -54,8 +56,8 @@ static const char *defaultconfig = "{"
 	"\"emptyobject\":\"object\","
 	"\"defersize\":10000000,"
 	"\"deferexplain\":100,"
-	"\"regex\":\"extended\","
-	"\"regex-list\":[\"basic\",\"extended\"],"
+	"\"defaultRegex\":\"extended\","
+	"\".list-defaultRegex\":[\"basic\",\"extended\"],"
 	"\"firsthint\":true,"
 	"\"styles\": ["
 		"{"
@@ -68,9 +70,9 @@ static const char *defaultconfig = "{"
 			"\"boxed\":false,"
 			"\"strike\":false"
 			"\"fg\":\"normal\","
-			"\"fg-list\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
+			"\".list-fg\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
 			"\"bg\":\"on normal\","
-			"\"bg-list\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
+			"\".list-bg\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
 			"\"stderr\":false"
 		"},{"
 			"\"style\":\"prompt\","
@@ -82,9 +84,9 @@ static const char *defaultconfig = "{"
 			"\"boxed\":false,"
 			"\"strike\":false"
 			"\"fg\":\"cyan\","
-			"\"fg-list\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
+			"\".list-fg\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
 			"\"bg\":\"on normal\","
-			"\"bg-list\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
+			"\".list-bg\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
 			"\"stderr\":false"
 		"},{"
 			"\"style\":\"result\","
@@ -96,9 +98,9 @@ static const char *defaultconfig = "{"
 			"\"boxed\":false,"
 			"\"strike\":false"
 			"\"fg\":\"normal\","
-			"\"fg-list\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
+			"\".list-fg\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
 			"\"bg\":\"on normal\","
-			"\"bg-list\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
+			"\".list-bg\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
 			"\"stderr\":false"
 		"},{"
 			"\"style\":\"error\","
@@ -110,9 +112,9 @@ static const char *defaultconfig = "{"
 			"\"boxed\":false,"
 			"\"strike\":false"
 			"\"fg\":\"red\","
-			"\"fg-list\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
+			"\".list-fg\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
 			"\"bg\":\"on normal\","
-			"\"bg-list\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
+			"\".list-bg\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
 			"\"stderr\":true"
 		"},{"
 			"\"style\":\"debug\","
@@ -124,9 +126,9 @@ static const char *defaultconfig = "{"
 			"\"boxed\":false,"
 			"\"strike\":false"
 			"\"fg\":\"blue\","
-			"\"fg-list\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
+			"\".list-fg\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
 			"\"bg\":\"on normal\","
-			"\"bg-list\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
+			"\".list-bg\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
 			"\"stderr\":true"
 		"},{"
 			"\"style\":\"gridhead\","
@@ -138,9 +140,9 @@ static const char *defaultconfig = "{"
 			"\"boxed\":false,"
 			"\"strike\":false"
 			"\"fg\":\"blue\","
-			"\"fg-list\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
+			"\".list-fg\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
 			"\"bg\":\"on normal\","
-			"\"bg-list\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
+			"\".list-bg\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
 			"\"stderr\":false"
 		"},{"
 			"\"style\":\"gridline\","
@@ -152,9 +154,9 @@ static const char *defaultconfig = "{"
 			"\"boxed\":false,"
 			"\"strike\":false"
 			"\"fg\":\"blue\","
-			"\"fg-list\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
+			"\".list-fg\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
 			"\"bg\":\"on normal\","
-			"\"bg-list\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
+			"\".list-bg\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
 			"\"stderr\":false"
 		"},{"
 			"\"style\":\"gridcell\","
@@ -166,9 +168,9 @@ static const char *defaultconfig = "{"
 			"\"boxed\":false,"
 			"\"strike\":false"
 			"\"fg\":\"normal\","
-			"\"fg-list\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
+			"\".list-fg\":[\"normal\",\"black\",\"red\",\"green\",\"brown\",\"blue\",\"magenta\",\"cyan\",\"white\",\"gray\",\"light red\",\"light green\",\"yellow\",\"light blue\",\"light magenta\",\"light cyan\",\"bright white\"],"
 			"\"bg\":\"on normal\","
-			"\"bg-list\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
+			"\".list-bg\":[\"on normal\",\"on black\",\"on red\",\"on green\",\"on yellow\",\"on blue\",\"on magenta\",\"on cyan\",\"on white\"],"
 			"\"stderr\":false"
 		"},"
 	"],"
@@ -494,7 +496,7 @@ void edj_config_load(const char *name)
 }
 
 /* Select whether this part of edj_config gets saved.  It should save
- * everything except "batch", members that have names ending with "-list",
+ * everything except "batch", members that have names starting with "."
  * and a few others.
  */
 static int notlist(edj_t *mem)
@@ -503,11 +505,10 @@ static int notlist(edj_t *mem)
 	if (mem->type != EDJ_KEY)
 		return 1;
 
-	/* Members named "batch" or "*-list" are skipped */
+	/* Members named "batch" or ".list-*" are skipped */
 	if (!strcmp(mem->text, "batch"))
 		return 0;
-	if (strlen(mem->text) >= 5
-	 && !strcmp(mem->text + strlen(mem->text) - 5, "-list"))
+	if (*mem->text == '.')
 		return 0;
 
 	/* Other members are kept */
@@ -539,8 +540,8 @@ void edj_config_save(const char *name)
 			return; /* no place to save it */
 	}
 
-	/* We want to save everything EXCEPT members with names ending with
-	 * "-list".  Make a copy of the config with "-list" members removed.
+	/* We want to save everything EXCEPT members with names starting with
+	 * ".".  Make a copy of the config with "." members removed.
 	 */
 	copy = edj_copy_filter(edj_config, notlist);
 
@@ -690,12 +691,12 @@ void edj_config_set(const char *section, const char *key, edj_t *value)
  * settings, except that if you omit the "=value" then it tries to get clever.
  * If the name is a boolean, it'll set it to true; if name as a "no" prefix
  * with a boolean setting's suffix, then it'll set it to false.  If the name
- * appears in a "option-list" member with a corresponding string member
- * named "option", then it'll set the option to the name (e.g., if "fg-list"
+ * appears in a ".list-option" member with a corresponding string member
+ * named "option", then it'll set the option to the name (e.g., if ".list-fg"
  * is an array containing "red", then just saying "red" means "fg=red".
  *
  * Also, "name=value" where name is an object, then it'll be parsed as a
- * space-delimited list of words for setting boolean and "-list" members
+ * space-delimited list of words for setting boolean and ".list-*" members
  * within that object. (E.g., "format=sh noquote" will set format.table=sh
  * and format.quote=false.)
  *
@@ -915,10 +916,10 @@ edj_t *edj_config_parse(edj_t *config, const char *settings, const char **refend
 			 * the top-level "edj_config".  Look for lists!
 			 */
 			for (list = config->first; list; list = list->next) { /* object */
-				/* Skip if not "somename-list" array */
+				/* Skip if not ".list-somename" array */
 				len = strlen(list->text);
-				if (len <= 5
-				 || strcasecmp(list->text + len - 5, "-list")
+				if (len <= 6
+				 || strncasecmp(list->text, ".list-", 6)
 				 || list->first->type != EDJ_ARRAY)
 					continue;
 
@@ -950,21 +951,11 @@ edj_t *edj_config_parse(edj_t *config, const char *settings, const char **refend
 			return found;
 
 BreakBreak:
-			/* We found it, list->text is the name but with "-list"
-			 * appended, and found->text is the new value.  I would
-			 * rather not mangle list-text even temporarily, so
-			 * we'll copy it into the "name" buffer first.
+			/* We found it, list->text is the name but with ".list-"
+			 * prepended, and found->text is the new value.  We'll'
+			 * skip past ".list-" to find the option name.
 			 */
-			namelen = strlen(list->text) - 5;
-			if (namealloc < namelen + 1) {
-				namealloc = (namelen | 0x1f) + 1;
-				name = realloc(name, namealloc);
-			}
-			strncpy(name, list->text, namelen);
-			name[namelen] = '\0';
-
-			/* Store the setting as a string */
-			edj_append(config, edj_key(name, edj_string(found->text, -1)));
+			edj_append(config, edj_key(list->text + 6, edj_string(found->text, -1)));
 
 			/* If the list was deferred (unlikely!) then let the
 			 * library know that we abandoned the scanning loop

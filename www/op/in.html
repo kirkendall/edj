@@ -52,11 +52,11 @@
       </div>
 
       <div class="example">
-	<kbd>{a:"foo",b:1} in [{a:"FOO",b:1},{a:"BAR"},b:2]</kbd>
+	<kbd>{a:"foo",b:1} in [{a:"FOO",b:1},{a:"BAR",b:2}]</kbd>
 	<samp>false</samp>
 	Complex objects can be tested, but string values within them will be
 	compared case-sensitively.
-	Here's "foo" and "FOO" don't match because of case.
+	Here "foo" and "FOO" don't match because of case.
       </div>
 
       <div class="example">
@@ -73,6 +73,8 @@
 	  </table>
 	</samp>
 	Here's the <tt>IN</tt> operator in its native habitat.
+	However, note that at the right hand side of <tt>IN</tt> is enclosed
+	in JSON-style square brackets instead of SQL-style parentheses.
       </div>
 
       <div class="example">
@@ -93,7 +95,15 @@
 	Although each element of the list is an object containing a single
 	"name" member, the <tt>IN</tt> operator is smart enough to treat it
 	like an array of those members' values. So it sees that Peter and
-	Paul are the slackers, and it lists their scores.
+	Paul had some low scores and therefor lists all of their scores.
+	<p>
+	This is inefficient because edj is naive about invariant expressions.
+	Although the value returned by the second SELECT won't change during
+	evaluation of the expression, edj will still evaluate it separately
+	for each element of <tt>test.scores</tt>.
+	You can manually optimize that by storing the result of the second
+	SELECT in a variable, and then using that variable in the
+	<tt>test.scores</tt> expression.
       </div>
 
     </details>
@@ -109,6 +119,12 @@
 	    then it would be enclosed in parentheses,
 	    but in <strong>edj</strong> it must be enclosed in square
 	    brackets, JSON-style.
+
+        <li>There is also an
+            <a target="_PARENT" href="../index.html?f=includes">includes()</a>
+            function.
+            The function does not treat single-column tables like an array
+            of the member values, and it is not (by default) case-insensitive.
 
       </ul>
     </details>

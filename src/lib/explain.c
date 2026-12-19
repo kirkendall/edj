@@ -133,7 +133,7 @@ char *edj_mix_types(char *oldtype, char *newtype)
  */
 edj_t *edj_explain(edj_t *columns, edj_t *row, int depth)
 {
-	edj_t *col, *stats, *t, *t2;
+	edj_t *col, *value, *stats, *t, *t2;
 	char	*newtype, *oldtype;
 	int	newwidth, oldwidth;
 	int	firstrow;
@@ -153,9 +153,27 @@ edj_t *edj_explain(edj_t *columns, edj_t *row, int depth)
 	/* For each column of the row ... */
 	for (col = row->first; col; col = col->next) { /* object */
 		assert(col->type == EDJ_KEY);
+		value = col->first;
+
+		/* If it is an object containing a single non-hidden member,
+		 * then use that member's value.
+		 */
+		if (value->type == EDJ_OBJECT && depth == 0) {
+			for (t2 = NULL, t = value->first; t; t = t->next) {
+				if (t->text[0] != '.') {
+					if (t2) {
+						t2 = NULL;
+						break;
+					}
+					t2 = t;
+				}
+			}
+			if (t2)
+				value = t2->first;
+		}
 
 		/* Derive the type by examining the key's value */
-		newtype = edj_typeof(col->first, 1);
+		newtype = edj_typeof(value, 1);
 
 		/* Locate the columns entry for this line, if any */
 		for (stats = columns->first; stats; stats = stats->next) { /* undeferred */
@@ -183,14 +201,17 @@ edj_t *edj_explain(edj_t *columns, edj_t *row, int depth)
 			/* Get the new width.  The biggest complication here
 			 * is that sometimes numbers are binary.
 			 */
-			if (col->first->type == EDJ_NUMBER && !col->first->text[0]) {
-				if (col->first->text[1] == 'i')
-					snprintf(number, sizeof number, "%d", EDJ_INT(col->first));
-				else
-					snprintf(number, sizeof number, "%.*g", edj_format_default.digits, EDJ_DOUBLE(col->first));
+			if (value->type == EDJ_NUMBER && !value->text[0]) {
+				if (value->text[1] == 'i') {
+					if (sizeof number <= snprintf(number, sizeof number, "%d", EDJ_INT(value)))
+						strcpy(number, "overflow");
+				} else {
+					if (sizeof number <= snprintf(number, sizeof number, "%.*g", edj_format_default.digits, EDJ_DOUBLE(value)))
+						strcpy(number, "overflow");
+				}
 				newwidth = strlen(number);
 			} else  {
-				newwidth = edj_mbs_width(col->first->text);
+				newwidth = edj_mbs_width(value->text);
 			}
 
 			/* Width can only increase */
@@ -202,14 +223,17 @@ edj_t *edj_explain(edj_t *columns, edj_t *row, int depth)
 			stats = edj_object();
 			edj_append(stats, edj_key("key", edj_string(col->text, -1)));
 			edj_append(stats, edj_key("type", edj_string(newtype, -1)));
-			if (col->first->type == EDJ_NUMBER && !col->first->text[0]) {
-				if (col->first->text[1] == 'i')
-					snprintf(number, sizeof number, "%d", EDJ_INT(col->first));
-				else
-					snprintf(number, sizeof number, "%.*g", edj_format_default.digits, EDJ_DOUBLE(col->first));
+			if (value->type == EDJ_NUMBER && !value->text[0]) {
+				if (value->text[1] == 'i') {
+					if (sizeof number <= snprintf(number, sizeof number, "%d", EDJ_INT(value)))
+						strcpy(number, "overflow");
+				} else {
+					if (sizeof number <= snprintf(number, sizeof number, "%.*g", edj_format_default.digits, EDJ_DOUBLE(value)))
+						strcpy(number, "overflow");
+				}
 				newwidth = strlen(number);
 			} else {
-				newwidth = edj_mbs_width(col->first->text);
+				newwidth = edj_mbs_width(value->text);
 			}
 			edj_append(stats, edj_key("width", edj_from_int(newwidth)));
 			edj_append(stats, edj_key("nullable", edj_boolean(!strcmp(newtype, "null") || !firstrow)));
@@ -218,14 +242,14 @@ edj_t *edj_explain(edj_t *columns, edj_t *row, int depth)
 
 		/* Do we want to recurse for objects/tables? */
 		if (depth != 0) {
-			if (!strcmp(newtype, "object") && col->first->type == EDJ_OBJECT) {
+			if (!strcmp(newtype, "object") && value->type == EDJ_OBJECT) {
 				t = edj_by_key(stats, "explain");
-				t2 = edj_explain(t, col->first, depth - 1);
+				t2 = edj_explain(t, value, depth - 1);
 				if (!t)
 					edj_append(stats, edj_key("explain", t2));
-			} else if (!strcmp(newtype, "table") && col->first->type == EDJ_ARRAY) {
+			} else if (!strcmp(newtype, "table") && value->type == EDJ_ARRAY) {
 				t = edj_by_key(stats, "explain");
-				for (t2 = col->first->first; t2; t2 = t2->next) { /* undeferred */
+				for (t2 = value->first; t2; t2 = t2->next) { /* undeferred */
 					t = edj_explain(t, t2, depth - 1);
 				}
 				if (edj_by_key(stats, "explain") != t)

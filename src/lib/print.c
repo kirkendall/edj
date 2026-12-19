@@ -25,6 +25,10 @@ static void jcprint(edj_t *json, int indent, edjformat_t *format)
 	edj_t	*scan;
 	char	*str;
 
+	/* Skip if it's a hidden member */
+	if (json->type == EDJ_KEY && format->hidedot && *json->text == '.')
+		return;
+
 	/* output the indent */
 	if (indent > 0 && (format->pretty || format->elem))
 		edj_user_printf(format, "result", "%*s", indent, "");
@@ -152,6 +156,13 @@ static void jcprint(edj_t *json, int indent, edjformat_t *format)
 	  	; /* shouldn't happen */
 	}
 
+	/* Add a comma, except after the last member/element.  Members are
+	 * tricky because the last NON-HIDDEN member might not the last member.
+	 */
+	if (json->type == EDJ_KEY && format->hidedot) {
+		while (json->next && json->next->text[0] == '.')
+			json = json->next;
+	}
 	if (!edj_is_last(json))
 		edj_user_ch(',');
 	if (format->pretty || format->elem)

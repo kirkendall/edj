@@ -12,6 +12,7 @@ edjformat_t edj_format_default = {
 	50,	/* oneline - JSON shorter than this will always be compact */
 	12,	/* digits - precission when converting from double to text */
 	"grid",	/* table - output tables in grid format (sh/grid/json) */
+	1,	/* hidedot - suppress output of members starting with "." */
 	0,	/* string - output strings as plain text */
 	1,	/* pretty - pretty-print (add whitespace to show structure) */
 	0,	/* elem - force one array element per line */
@@ -52,6 +53,7 @@ void edj_format_set(edjformat_t *format, edj_t *config)
 	format->oneline = edj_int(edj_by_key(section, "oneline"));
 	format->digits = edj_int(edj_by_key(section, "digits"));
 	strncpy(format->table, edj_text_by_key(section, "table"), sizeof format->table - 1);;
+	format->hidedot = edj_is_true(edj_by_key(section, "hidedot"));
 	format->string = edj_is_true(edj_by_key(section, "string"));
 	format->pretty = edj_is_true(edj_by_key(section, "pretty"));
 	format->elem = edj_is_true(edj_by_key(section, "elem"));

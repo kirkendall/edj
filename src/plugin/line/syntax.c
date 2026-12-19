@@ -282,10 +282,8 @@ CHECKSRC;
 		if (src->str[len] == '\\' && src->str[len + 1] >= ' ')
 			len++;
 	}
-CHECKSRC;
 	if (src->str[len] == *src->str)
 		len++;
-CHECKSRC;
 	return len;
 }
 
@@ -337,7 +335,7 @@ CHECKSRC;
 
 	/* Check for special operators */
 CHECKSRC;
-	if (strchr(".#aionblvsdfwgh", *src->str)) {
+	if (strchr(".#aionblvsdfwghAIONBLVSDFWGH", *src->str)) {
 		for (i = 0; longop[i]; i++) {
 			len = match(longop[i], src);
 			if (len > 0) {
@@ -497,7 +495,7 @@ CHECKSRC;
 			state->nest++;
 		} else if (*start == ')') {
 			if (state->nest == 0) {
-				src->str = start;
+				/* src->str = start; WHY? This causes an infinite loop for "name)"! */
 CHECKSRC;
 				return;
 			}
