@@ -595,6 +595,10 @@ static edjcmd_t *parse_function_as_command(edjsrc_t *src)
 	/* Construct a function call */
 	fcall = edj_calc_fncall(func, args);
 
+	/* If terminated with a ";", move past it. */
+	if (*localsrc.str == ';')
+		localsrc.str++;
+
 	/* Wrap it in a command, and return it.  The command is special because
 	 * we don't want to display null return values, but do want to display
 	 * anything else.
