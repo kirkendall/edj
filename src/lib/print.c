@@ -272,9 +272,9 @@ void edj_print_table_hook(char *name, void (*fn)(edj_t *json, edjformat_t *forma
 	tablefmts = t;
 
 	/* Also add it to the list of preferred values for config "table". */
-	list = edj_by_expr(edj_config, "interactive.\"table-list\"", NULL, NULL, NULL);/* undeferred */
+	list = edj_by_expr(edj_config, "interactive.\".list-table\"", NULL, NULL, NULL);/* undeferred */
 	edj_append(list, edj_string(name, -1));
-	list = edj_by_expr(edj_config, "batch.\"table-list\"", NULL, NULL, NULL);/* undeferred */
+	list = edj_by_expr(edj_config, "batch.\".list-table\"", NULL, NULL, NULL);/* undeferred */
 	edj_append(list, edj_string(name, -1));
 }
 
