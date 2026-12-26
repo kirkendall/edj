@@ -1219,7 +1219,7 @@ static edjcalc_t *fixcolon(stack_t *stack, const char *srcend)
 		jc->LEFT = jc->RIGHT;
 		jc->RIGHT = swapper;
 		jc->op = EDJOP_COLON;
-	} else if (jc->op != EDJOP_COLON && jc->op != EDJOP_NAME && jc->LEFT && jc->LEFT->op == EDJOP_COLON) {
+	} else if (jc->op != EDJOP_COLON && jc->op != EDJOP_NAME && jc->LEFT && jc->LEFT->op == EDJOP_COLON && jc->RIGHT) {
 		/* Convert "(key:lhs) op rhs" to "key:(lhs op rhs)" */
 		edjcalc_t *colon = jc->LEFT;
 		edjcalc_t *lhs = colon->RIGHT;
