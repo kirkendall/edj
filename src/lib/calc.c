@@ -882,10 +882,12 @@ edj_t *edj_calc(edjcalc_t *calc, edjcontext_t *context, void *agdata)
 			 */
 			if (calc->u.func.jf->user)
 				result = edj_cmd_fncall(left, calc->u.func.jf, context);
+			else if (calc->u.func.jf->agfn && !localag)
+				result = NULL; /* Aggregate where not supported */
 			else if (calc->u.func.jf->fn)
 				result = (*calc->u.func.jf->fn)(left, localag);
 			else
-				result = NULL; /* probably an empty user func */
+				result = NULL; /* Probably an empty user func */
 		}
 		break;
 
