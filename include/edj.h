@@ -345,6 +345,7 @@ extern edj_t *edj_blob(edj_t *json, edjblobconv_t convin, edjblobconv_t convout)
 extern const char *edj_blob_data(edj_t *json, size_t *reflen);
 extern int edj_blob_test(const char *data, size_t len);
 extern edj_t *edj_blob_parse(const char *data, size_t len, const char **refend, const char **referr);
+extern int edj_blob_update(edj_t *data, const char *filename);
 
 /* Parsing */
 extern void edj_parse_hook(
@@ -355,6 +356,7 @@ extern void edj_parse_hook(
 	int (*tester)(const char *str, size_t len),
 	edj_t *(*parser)(const char *str, size_t len, const char **refend, const char **referr),
 	int (*updater)(edj_t *data, const char *filename));
+extern const char *edj_parse_choose(const char *filename);
 extern edj_t *edj_parse_string(const char *str);
 extern edj_t *edj_parse_file(const char *filename);
 

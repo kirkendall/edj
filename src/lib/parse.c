@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <string.h>
 #include <ctype.h>
+#include <fcntl.h>
 #include <assert.h>
 #include <edj.h>
 
@@ -639,8 +640,48 @@ Error:
 	return NULL;
 }
 
-/* List of registered parsers (other than the built-in JSON parser) */
-edjparser_t *parsers;
+/* List of registered parsers (other than the built-in JSON parser).  This
+ * is initialized with the blob parser.
+ */
+edjparser_t blob_parser = {
+	NULL, "blob", edj_blob_test, edj_blob_parse, edj_blob_update
+};
+edjparser_t *parsers = &blob_parser;
+
+
+/* Select a parser for a given file.  */
+const char *edj_parse_choose(const char *filename)
+{
+	char	buf[4097];
+	ssize_t size;
+	int	fd;
+	edjparser_t *jp;
+
+	/* Open the file for reading */
+	fd = open(filename, O_RDONLY);
+	if (fd < 0)
+		return NULL;
+
+	/* Read the first 4K bytes.  That should be plenty to determine the
+	 * type of data formatting used.
+	 */
+	size = read(fd, buf, sizeof buf - 1);
+	close(fd);
+	if (size < 10) /* including -1 */
+		return NULL;
+	buf[size] = '\0';
+
+	/* Try all plugin parsers first, and then the blob tester. */
+	for (jp = parsers; jp; jp = jp->other) {
+		if (jp->tester(buf, (size_t)size))
+			return jp->name;
+	}
+
+	/* Nope, I guess we fall back on JSON */
+	return "json";
+}
+
+
 
 /* This is used by both edj_parse_file() and edj_parse_string() to do the
  * actual JSON parsing.

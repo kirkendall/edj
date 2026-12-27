@@ -427,3 +427,40 @@ edj_t *edj_blob_parse(const char *str, size_t len, const char **refend, const ch
 		*refend = str + len;
 	return edj_blob_convert(str, len, EDJ_BLOB_BYTES);
 }
+
+/* Write blob data to a file.  Returns 0 on success, -1 on error */
+int edj_blob_update(edj_t *blob, const char *filename)
+{
+	edj_t	*scan;
+
+	/* If it's a deferred array from a file, then convert it to a
+	 * non-deferred array.
+	 */
+	if (blob->type != EDJ_ARRAY)
+		return -1;
+	if (edj_is_deferred_array(blob)) {
+		/* It had better be a blob */
+		if (((edjdef_t *)blob->first)->fns != &blobfns)
+			return -1;
+
+		/* If from a file, then undefer it before we start writing */
+		if (((edjdef_t *)blob->first)->file)
+			edj_undefer(blob);
+	} else {
+		/* Normal array, make sure it looks like blob data */
+		for (scan = blob->first; scan; scan = scan->next) /* undeferred */
+			if (scan->type != EDJ_NUMBER)
+				return -1;
+	}
+
+	/* Open the file for updating */
+	FILE *fp = edj_file_update(filename);
+
+	/* Write the blob data */
+	for (scan = edj_first(blob); scan; scan = edj_next(blob))
+		fputc(edj_int(scan), fp);
+
+	/* Close the file */
+	fclose(fp);
+	return 0;
+}

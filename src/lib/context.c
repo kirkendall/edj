@@ -477,6 +477,7 @@ edj_t *edj_context_file(edjcontext_t *context, const char *filename, int writabl
 	struct stat st;
 	struct tm tm;
 	char	isobuf[24];
+	const char	*parsername;
 
 	/* Defend against empty context */
 	if (!context)
@@ -552,10 +553,15 @@ edj_t *edj_context_file(edjcontext_t *context, const char *filename, int writabl
 					strcpy(isobuf, "overflow");;
 			} else
 				*isobuf = '\0';
+			if (!strcmp(filename, "-"))
+				parsername = "";
+			else
+				parsername = edj_parse_choose(filename);
 
 			/* Create the entry for the "files" array */
 			edj_t *entry = edj_object();
 			edj_append(entry, edj_key("filename", edj_string(filename, -1)));
+			edj_append(entry, edj_key("parser", edj_string(parsername, -1)));
 			edj_append(entry, edj_key("size", edj_from_int(bits == 0 ? 0 : st.st_size)));
 			edj_append(entry, edj_key("mtime", edj_string(isobuf, -1)));
 			edj_append(entry, edj_key("readable", edj_boolean(bits & 0444)));
