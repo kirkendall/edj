@@ -145,8 +145,8 @@ void edj_user_write(edjformat_t *format, const char *style, const char *text, si
 	 * then look it up.
 	 */
 	isnewstyle = 0;
-	if (!style && !curstyle)
-		style = "normal";
+	if (!style)
+		style = curstyle ? curstyle : "normal";
 	if (!curstyle || strcmp(style, curstyle)) {
 		/* If we're using escape sequences to change styles, and we
 		 * did indeed send one, then turn off that style now.
