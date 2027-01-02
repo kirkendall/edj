@@ -5,13 +5,13 @@ LIBS=	-ldl
 LIBSRC=	by.c blob.c calc.c calcfunc.c calcparse.c common.c compare.c config.c \
 	context.c copy.c cmd.c datetime.c debug.c defer.c diff.c dotkey.c \
 	equal.c explain.c file.c find.c flat.c format.c grid.c is.c length.c \
-	mbstr.c memory.c parse.c plugin.c print.c serialize.c sort.c text.c \
-	user.c walk.c
+	mbstr.c memory.c parse.c plugin.c print.c serialize.c sort.c style.c \
+	text.c walk.c
 LIBOBJ=	by.o blob.o calc.o calcfunc.o calcparse.o common.o compare.o config.o \
 	context.o copy.o cmd.o datetime.o debug.o defer.o diff.o dotkey.o \
 	equal.o explain.o file.o find.o flat.o format.o grid.o is.o length.o \
-	mbstr.o memory.o parse.o          print.o serialize.o sort.o text.o \
-	user.o walk.o
+	mbstr.o memory.o parse.o          print.o serialize.o sort.o style.o \
+	text.o walk.o
 #STATIC= -DSTATICCACHE -DSTATICCSV -DSTATICCURL -DSTATICLOG -DSTATICMATH -DSTATICXML
 STATIC=	-DSTATICCACHE -DSTATICCSV -DSTATICLOG -DSTATICMATH -DSTATICXML
 #CC=gcc -g -pg -fpic -Wall

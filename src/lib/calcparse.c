@@ -550,7 +550,7 @@ const char *lex(const char *str, token_t *token, stack_t *stack)
 	/* If no tokens, return NULL */
 	if (!*str) {
 		if (edj_debug_flags.calc)
-			edj_user_printf(NULL, "debug", "lex(): NULL\n");
+			edj_style_printf(NULL, "debug", "lex(): NULL\n");
 		return NULL;
 	}
 
@@ -589,7 +589,7 @@ const char *lex(const char *str, token_t *token, stack_t *stack)
 			str += token->len;
 		}
 		if (edj_debug_flags.calc)
-			edj_user_printf(NULL, "debug", "lex(): number EDJOP_NUMBER \"%.*s\"\n", token->len, token->full);
+			edj_style_printf(NULL, "debug", "lex(): number EDJOP_NUMBER \"%.*s\"\n", token->len, token->full);
 		return str;
 	}
 
@@ -614,7 +614,7 @@ const char *lex(const char *str, token_t *token, stack_t *stack)
 			token->len -= 2;
 		}
 		if (edj_debug_flags.calc)
-			edj_user_printf(NULL, "debug", "lex(): string EDJOP_%s \"%.*s\"\n", edj_calc_op_name(token->op), token->len, token->full);
+			edj_style_printf(NULL, "debug", "lex(): string EDJOP_%s \"%.*s\"\n", edj_calc_op_name(token->op), token->len, token->full);
 		return str;
 	}
 
@@ -699,7 +699,7 @@ const char *lex(const char *str, token_t *token, stack_t *stack)
 		}
 		str += token->len;
 		if (edj_debug_flags.calc)
-			edj_user_printf(NULL, "debug", "lex(): keyword EDJOP_%s \"%.*s\"\n", edj_calc_op_name(token->op), token->len, token->full);
+			edj_style_printf(NULL, "debug", "lex(): keyword EDJOP_%s \"%.*s\"\n", edj_calc_op_name(token->op), token->len, token->full);
 		return str;
 	}
 
@@ -762,13 +762,13 @@ const char *lex(const char *str, token_t *token, stack_t *stack)
 			token->op = EDJOP_SUBSCRIPT;
 
 		if (edj_debug_flags.calc)
-			edj_user_printf(NULL, "debug", "lex(): operator EDJOP_%s \"%.*s\"\n", edj_calc_op_name(token->op), token->len, token->full);
+			edj_style_printf(NULL, "debug", "lex(): operator EDJOP_%s \"%.*s\"\n", edj_calc_op_name(token->op), token->len, token->full);
 		return str;
 	}
 
 	/* Invalid */
 	if (edj_debug_flags.calc)
-		edj_user_printf(NULL, "debug", "lex(): invalid EDJOP_%s \"%.*s\"\n", edj_calc_op_name(token->op), token->len, token->full);
+		edj_style_printf(NULL, "debug", "lex(): invalid EDJOP_%s \"%.*s\"\n", edj_calc_op_name(token->op), token->len, token->full);
 	str++;
 	return str;
 } 
@@ -1408,19 +1408,19 @@ static edjcalc_t *jcselect(edjselect_t *sel)
 	/* Maybe dump some debugging info */
 	if (edj_debug_flags.calc) {
 		char *tmp; 
-		edj_user_printf(NULL, "debug", "jcselect(\n");
-		edj_user_printf(NULL, "debug", "   distinct=%s\n", sel->distinct ? "true" : "false");
-		edj_user_printf(NULL, "debug", "   select=");edj_calc_dump(sel->select);edj_user_ch('\n');
-		edj_user_printf(NULL, "debug", "   from=");edj_calc_dump(sel->from);edj_user_ch('\n');
+		edj_style_printf(NULL, "debug", "jcselect(\n");
+		edj_style_printf(NULL, "debug", "   distinct=%s\n", sel->distinct ? "true" : "false");
+		edj_style_printf(NULL, "debug", "   select=");edj_calc_dump(sel->select);edj_style_ch('\n');
+		edj_style_printf(NULL, "debug", "   from=");edj_calc_dump(sel->from);edj_style_ch('\n');
 		tmp = edj_serialize(sel->groupby, 0);
-		edj_user_printf(NULL, "debug", "   groupby=%s\n", tmp);
+		edj_style_printf(NULL, "debug", "   groupby=%s\n", tmp);
 		free(tmp);
 		tmp = edj_serialize(sel->orderby, 0);
-		edj_user_printf(NULL, "debug", "   orderby=%s\n", tmp);
+		edj_style_printf(NULL, "debug", "   orderby=%s\n", tmp);
 		free(tmp);
-		edj_user_printf(NULL, "debug", "   limit=");edj_calc_dump(sel->limit);edj_user_ch('\n');
-		edj_user_ch(')');
-		edj_user_ch('\n');
+		edj_style_printf(NULL, "debug", "   limit=");edj_calc_dump(sel->limit);edj_style_ch('\n');
+		edj_style_ch(')');
+		edj_style_ch('\n');
 	}
 
 	/* Start building the "native" version of the SELECT in variable "jc",
@@ -1845,9 +1845,9 @@ static int pattern_verbose(stack_t *stack, char *want, edjcalc_t *next)
 	dumpstack(stack, "pattern %s", want);
 	if (edj_debug_flags.calc && result) {
 		if (next)
-			edj_user_printf(NULL, "debug", " -> TRUE, if prec>=%d (%s next.prec)\n", operators[next->op].prec, edj_calc_op_name(next->op));
+			edj_style_printf(NULL, "debug", " -> TRUE, if prec>=%d (%s next.prec)\n", operators[next->op].prec, edj_calc_op_name(next->op));
 		else
-			edj_user_printf(NULL, "debug", " -> TRUE, unconditionally\n");
+			edj_style_printf(NULL, "debug", " -> TRUE, unconditionally\n");
 	}
 	return result;
 }
@@ -2681,7 +2681,7 @@ edjcalc_t *edj_calc_parse(const char *str, const char **refend, const char **ref
 	/* One last reduce */
 	if (!err) {
 		if (edj_debug_flags.calc)
-			edj_user_printf(NULL, "debug", "Doing the final reduce...\n");
+			edj_style_printf(NULL, "debug", "Doing the final reduce...\n");
 		err = reduce(&stack, NULL, token.full + token.len);
 	}
 

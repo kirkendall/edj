@@ -28,8 +28,8 @@ static char *edjreadline(const char *prompt)
 	int	ch;
 
 	/* Output the prompt, then switch to "normal" output */
-	edj_user_write(NULL, "prompt", prompt, strlen(prompt));
-	edj_user_write(NULL, "normal", "", 0);
+	edj_style_write(NULL, "prompt", prompt, strlen(prompt));
+	edj_style_write(NULL, "normal", "", 0);
 
 	/* Read characters up to the next newline.  The tty is in "cooked"
 	 * mode, so the operating system itself will allow basic editing.

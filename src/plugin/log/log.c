@@ -533,30 +533,30 @@ static edjcmdout_t *log_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 		else
 			localtime_r(&now, &tm);
 		if (showdate && showtime)
-			edj_user_printf(&tweaked, "log", "%4d-%02d-%02dT%02d:%02d:%02d%s ",
+			edj_style_printf(&tweaked, "log", "%4d-%02d-%02dT%02d:%02d:%02d%s ",
 				tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
 				tm.tm_hour, tm.tm_min, tm.tm_sec, utc ? "Z" : "");
 		else if (showdate)
-			edj_user_printf(&tweaked, "log", "%4d-%02d-%02d ",
+			edj_style_printf(&tweaked, "log", "%4d-%02d-%02d ",
 				tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday);
 		else
-			edj_user_printf(&tweaked, "log", "%02d:%02d:%02d%s ",
+			edj_style_printf(&tweaked, "log", "%02d:%02d:%02d%s ",
 				tm.tm_hour, tm.tm_min, tm.tm_sec, utc ? "Z" : "");
 	}
 	if (showpid) {
-		edj_user_printf(&tweaked, "log", "[%5d] ", (int)getpid());
+		edj_style_printf(&tweaked, "log", "[%5d] ", (int)getpid());
 	}
 	if (showfile || showline) {
 		int lineno;
 		edjfile_t *jf = edj_file_containing(cmd->where, &lineno);
 		if (jf) { 
 			if (showfile)
-				edj_user_printf(&tweaked, "log", "%s", jf->filename);
+				edj_style_printf(&tweaked, "log", "%s", jf->filename);
 			if (showfile && showline)
-				edj_user_ch(':');
+				edj_style_ch(':');
 			if (showline)
-				edj_user_printf(&tweaked, "log", "%d", lineno);
-			edj_user_ch(' ');
+				edj_style_printf(&tweaked, "log", "%d", lineno);
+			edj_style_ch(' ');
 		}
 	}
 
@@ -565,25 +565,25 @@ static edjcmdout_t *log_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 
 	/* If it's an error then log the error instead of the expression */
 	if (edj_is_null(list) && *list->text) {
-		edj_user_printf(&tweaked, "log", "Expression error: %s\n", list->text);
+		edj_style_printf(&tweaked, "log", "Expression error: %s\n", list->text);
 	} else {
 		/* Output each expression with a space delimiter */
 		lastchar = '\n';
 		for (scan = list->first; scan; scan = scan->next) {
 			/* Space between items */
 			if (scan != list->first)
-				edj_user_ch(' ');
+				edj_style_ch(' ');
 
 			/* Output strings plainly (no quotes), but convert
 			 * anything else to a JSON string.
 			 */
 			if (scan->type == EDJ_STRING) {
-				edj_user_printf(&tweaked, "log", "%s", scan->text);
+				edj_style_printf(&tweaked, "log", "%s", scan->text);
 				if (*scan->text)
 					lastchar = scan->text[strlen(scan->text) - 1];
 			} else {
 				char *tmp = edj_serialize(scan, NULL);
-				edj_user_printf(&tweaked, "log", "%s", tmp);
+				edj_style_printf(&tweaked, "log", "%s", tmp);
 				free(tmp);
 				lastchar = 'x'; /* Never empty, never '\n' */
 			}
@@ -591,7 +591,7 @@ static edjcmdout_t *log_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 
 		/* If the last character wasn't a newline, then add a newline */
 		if (lastchar != '\n')
-			edj_user_ch('\n');
+			edj_style_ch('\n');
 	}
 
 	/* Clean up */

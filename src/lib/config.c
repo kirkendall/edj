@@ -717,9 +717,21 @@ edj_t *edj_config_parse(edj_t *config, const char *settings, const char **refend
 	const char *value;
 	edj_t	*thisconfig, *found, *list, *jvalue;
 
-	/* Passing NULL for config is equivalent to passing edj_config */
+	/* Passing NULL for config is equivalent to passing edj_config.
+	 * Passing a row from config.styles should clear the style cache.
+	 */
 	if (!config)
 		config = edj_config;
+	else {
+		list = edj_by_key(edj_config, "styles");
+		for (thisconfig = edj_first(list); thisconfig; thisconfig = edj_next(thisconfig)) {
+			if (thisconfig == config) {
+				edj_style_cache_clear();
+				edj_break(thisconfig);
+				break;
+			}
+		}
+	}
 
 	/* Until we hit the end... */
 	while (*settings && (!refend || *settings != ',')) {

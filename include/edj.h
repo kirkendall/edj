@@ -283,6 +283,41 @@ typedef struct edjcontext_s {
     edjcontextflags_t flags;
 } edjcontext_t;
 
+/* This is a bitmap of character attributes other than color.  It'd defined as
+ * an enum so debuggers can display the values.
+ */
+typedef enum {
+	EDJ_STYLE_NONE = 0,
+	EDJ_STYLE_BOLD = 1,
+	EDJ_STYLE_DIM = 2,
+	EDJ_STYLE_ITALIC = 4,
+	EDJ_STYLE_UNDERLINED = 8,
+	EDJ_STYLE_DOUBLELINED = 16,
+	EDJ_STYLE_OVERLINED = 32,
+	EDJ_STYLE_BLINKING = 64,
+	EDJ_STYLE_BOXED = 128,
+	EDJ_STYLE_STRIKE = 256,
+	EDJ_STYLE_BAD_PARSE = 1024,
+	EDJ_STYLE_STDERR = 2048
+} edjstyleattr_t;
+
+/* Although styles are stored as edj_t objects in the config.styles table,
+ * internally they are represented as these structs which can be converted
+ * to escape sequences (or whatever) more quickly.
+ */
+typedef struct {
+	char	*name;/* strdup() of name or description */
+	char	*fgname;/* color name */
+	char	*bgname;/* color name (without "on ") */
+	edjstyleattr_t	attr;/* other attributes */
+
+	long	uifg;/* color code for foreground */
+	long	uibg;/* color code for background */
+	long	uipair;	/* color pair, if the UI needs it */
+	long	uiattr;	/* attributes in the UI's format */
+	void	*uiptr; /* whatever else the UI needs */
+} edjstyle_t;
+
 BEGIN_C
 
 /* Files */
@@ -681,12 +716,16 @@ edj_t *edj_context_delete(edjcalc_t *lvalue, edjcontext_t *context);
 int edj_context_declare(edjcontext_t **refcontext, char *key, edj_t *value, edjcontextflags_t flags);
 edj_t *edj_context_default_table(edjcontext_t *context, char **refexpr);
 
-void edj_user_write(edjformat_t *format, const char *style, const char *text, size_t len);
-void edj_user_printf(edjformat_t *format, const char *style, const char *fmt, ...);
-void edj_user_ch(int ch);
-int edj_user_result(edj_t *result);
-void edj_user_hook(int (*handler)(const char *style, edj_t *jface, int isnewstyle, const char *text, size_t len));
-void edj_user_result_hook(int (*handler)(edj_t *result));
+void edj_style_hook(
+	int (*writestyle)(edjstyle_t *style, int isnewstyle, const char *text, size_t len),
+	void (initstyle)(edjstyle_t *style),
+	void(*termstyle)(edjstyle_t *style));
+void edj_style_cache_clear(void);
+edjstyle_t *edj_style_lookup(const char *name);
+void edj_style_write(edjformat_t *format, const char *style, const char *text, size_t len);
+void edj_style_printf(edjformat_t *format, const char *style, const char *fmt, ...);
+void edj_style_ch(int ch);
+int edj_style_result(edj_t *result);
 
 /****************************************************************************/
 

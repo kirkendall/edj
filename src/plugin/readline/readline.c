@@ -157,11 +157,11 @@ static void readline_repl(edjcontext_t *context)
 			/* Report it */
 			if (result) {
 				if (result->ret == &edj_cmd_break)
-					edj_user_printf(NULL, "debug", "RETURNED A \"BREAK\"\n");
+					edj_style_printf(NULL, "debug", "RETURNED A \"BREAK\"\n");
 				else if (result->ret == &edj_cmd_continue)
-					edj_user_printf(NULL, "debug", "RETURNED A \"CONTINUE\"\n");
+					edj_style_printf(NULL, "debug", "RETURNED A \"CONTINUE\"\n");
 				else if (result->ret) {
-					edj_user_printf(NULL, "debug", "RETURNED A VALUE: ");
+					edj_style_printf(NULL, "debug", "RETURNED A VALUE: ");
 					edj_print(result->ret, NULL);
 					edj_free(result->ret);
 				} else {
@@ -169,10 +169,10 @@ static void readline_repl(edjcontext_t *context)
 						int lineno;
 						edjfile_t *jf = edj_file_containing(result->where, &lineno);
 						if (jf)
-							edj_user_printf(NULL, "error", "%s:%d: ", jf->filename, lineno);
+							edj_style_printf(NULL, "error", "%s:%d: ", jf->filename, lineno);
 					}
-					edj_user_printf(NULL, "error", "%s", result->text);
-					edj_user_printf(NULL, "normal", "\n");
+					edj_style_printf(NULL, "error", "%s", result->text);
+					edj_style_printf(NULL, "normal", "\n");
 				}
 				free(result);
 			}

@@ -148,21 +148,21 @@ void edj_grid(edj_t *json, edjformat_t *format)
 				size--; /* remove newline */
 
 			/* Output the key as a column heading */
-			edj_user_printf(format, cellface, "");
+			edj_style_printf(format, cellface, "");
 			for (i = 0; i < (width - wdata + 1) / 2; i++)
-				edj_user_ch(hdrpad);
+				edj_style_ch(hdrpad);
 			if (size > 0)
-				edj_user_printf(format, cellface, "%.*s", (int)size, text);
+				edj_style_printf(format, cellface, "%.*s", (int)size, text);
 			for (; i < (width - wdata); i++)
-				edj_user_ch(hdrpad);
+				edj_style_ch(hdrpad);
 
 			/* Bar between columns */
 			if (!edj_is_last(col))
-				edj_user_printf(format, cellface, "%s", bar);
+				edj_style_printf(format, cellface, "%s", bar);
 		}
 
 		/* End the line */
-		edj_user_printf(format, "normal", "\n");
+		edj_style_printf(format, "normal", "\n");
 	}
 
 	/* For each row... */
@@ -300,7 +300,7 @@ void edj_grid(edj_t *json, edjformat_t *format)
 				 * then output half of that extra padding now.
 				 */
 				if (pad[c] >= 2)
-					edj_user_printf(format, cellface, "%*c", pad[c] >> 1, ' ');
+					edj_style_printf(format, cellface, "%*c", pad[c] >> 1, ' ');
 
 				/* If we haven't chosen an alignment yet
 				 * (via a ".align" member) then choose one now
@@ -322,23 +322,23 @@ void edj_grid(edj_t *json, edjformat_t *format)
 				case ALIGN_LEFT:
 					/* left-align the value */
 					if (size > 0)
-						edj_user_printf(format, cellface, "%.*s", (int)size, text);
+						edj_style_printf(format, cellface, "%.*s", (int)size, text);
 					if (width - wdata > 0)
-						edj_user_printf(format, cellface, "%*c", width - wdata, ' ');
+						edj_style_printf(format, cellface, "%*c", width - wdata, ' ');
 					break;
 				case ALIGN_RIGHT:
 					/* right-align the value */
 					if (width - wdata > 0)
-						edj_user_printf(format, cellface, "%*c", width - wdata, ' ');
-					edj_user_printf(format, cellface, "%s", text);
+						edj_style_printf(format, cellface, "%*c", width - wdata, ' ');
+					edj_style_printf(format, cellface, "%s", text);
 					break;
 				default:
 					/* center the value */
 					if (width - wdata > 0)
-						edj_user_printf(format, cellface, "%*c", (width - wdata + 1) >> 1, ' ');
-					edj_user_printf(format, cellface, "%s", text);
+						edj_style_printf(format, cellface, "%*c", (width - wdata + 1) >> 1, ' ');
+					edj_style_printf(format, cellface, "%s", text);
 					if (width - wdata > 1)
-						edj_user_printf(format, cellface, "%*c", (width - wdata) >> 1, ' ');
+						edj_style_printf(format, cellface, "%*c", (width - wdata) >> 1, ' ');
 				}
 
 				/* If a wide column heading dictates that we
@@ -346,14 +346,14 @@ void edj_grid(edj_t *json, edjformat_t *format)
 				 * half of that extra padding now.
 				 */
 				if (pad[c] >= 1)
-					edj_user_printf(format, cellface, "%*c", (pad[c] + 1) >> 1, ' ');
+					edj_style_printf(format, cellface, "%*c", (pad[c] + 1) >> 1, ' ');
 
 				/* Delimiter between columns */
 				if (!edj_is_last(col))
-					edj_user_printf(format, barface, "%s", bar);
+					edj_style_printf(format, barface, "%s", bar);
 
 			}
-			edj_user_printf(format, "normal", "\n");
+			edj_style_printf(format, "normal", "\n");
 		}
 	}
 

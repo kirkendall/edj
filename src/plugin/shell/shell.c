@@ -189,7 +189,7 @@ static edjcmdout_t *shell_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 	if (!fp)
 		return edj_cmd_error(cmd->where, "shellpipe:Could not open pipe for %s()", "readShell");
 	while ((chunk = fread(buf, 1, sizeof buf, fp)) > 0)
-		edj_user_printf(NULL, "result", "%.*s", (int)chunk, buf);
+		edj_style_printf(NULL, "result", "%.*s", (int)chunk, buf);
 	pclose(fp);
 
 	/* Return NULL to continue to next command */
@@ -256,7 +256,7 @@ static edjcmdout_t *pwd_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 	char buf[4096];
 	if (!getcwd(buf, sizeof buf))
 		return edj_cmd_error(cmd->where, "badcwd:Could not fetch working directory");
-	edj_user_printf(NULL, "result", "%s\n", buf);
+	edj_style_printf(NULL, "result", "%s\n", buf);
 	return NULL;
 }
 

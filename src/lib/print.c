@@ -31,21 +31,21 @@ static void jcprint(edj_t *json, int indent, edjformat_t *format)
 
 	/* output the indent */
 	if (indent > 0 && (format->pretty || format->elem))
-		edj_user_printf(format, "result", "%*s", indent, "");
+		edj_style_printf(format, "result", "%*s", indent, "");
 	else
-		edj_user_printf(format, "result", ""); /* just to set color */
+		edj_style_printf(format, "result", ""); /* just to set color */
 
 	/* If this is a key, then output the key and switch to its value */
 	scan = json;
 	if (json->type == EDJ_KEY)
 	{
-                edj_user_ch('"');
+                edj_style_ch('"');
                 for (str = json->text; *str; str++) {
 			switch (*str) {
 			case '"':
 			case '\\':
-				edj_user_ch('\\');
-				edj_user_ch(*str);
+				edj_style_ch('\\');
+				edj_style_ch(*str);
 				break;
 			case '\'':
 				/* For "sh" format, the entire output is
@@ -55,49 +55,49 @@ static void jcprint(edj_t *json, int indent, edjformat_t *format)
 				 * backslash-', and start a new quote.
 				 */
 				if (format->sh) {
-					edj_user_ch('\'');
-					edj_user_ch('\\');
-					edj_user_ch('\'');
+					edj_style_ch('\'');
+					edj_style_ch('\\');
+					edj_style_ch('\'');
 				}
-				edj_user_ch('\'');
+				edj_style_ch('\'');
 				break;
 			case '\n':
-				edj_user_ch('\\');
-				edj_user_ch('n');
+				edj_style_ch('\\');
+				edj_style_ch('n');
 				break;
 			default:
-				edj_user_ch(*str);
+				edj_style_ch(*str);
 			}
 		}
-                edj_user_ch('"');
-                edj_user_ch(':');
+                edj_style_ch('"');
+                edj_style_ch(':');
 		scan = json->first;
 	}
 
 	switch (scan->type)
 	{
 	  case EDJ_OBJECT:
-                edj_user_ch('{');
+                edj_style_ch('{');
 		if (format->pretty || format->elem) {
-                        edj_user_ch('\n');
+                        edj_style_ch('\n');
                         for (scan = scan->first; scan; scan = scan->next) { /* object */
                                 jcprint(scan, indent + format->tab, format);
 			}
                         if (indent > 0)
-                                edj_user_printf(format, "result", "%*s", indent, "");
+                                edj_style_printf(format, "result", "%*s", indent, "");
                 } else {
                         for (scan = scan->first; scan; scan = scan->next) { /* object */
                                 jcprint(scan, 0, format);
 			}
                 }
-                edj_user_ch('}');
+                edj_style_ch('}');
 		break;
 
 	  case EDJ_ARRAY:
-		edj_user_ch('[');
+		edj_style_ch('[');
 		if (format->pretty || format->elem) {
 			edjformat_t byelem;
-			edj_user_ch('\n');
+			edj_style_ch('\n');
 			byelem = *format;
 			if (format->elem) {
 				byelem.tab = 0;
@@ -106,10 +106,10 @@ static void jcprint(edj_t *json, int indent, edjformat_t *format)
 			}
                         for (scan = edj_first(scan); scan && !edj_interrupt; scan = edj_next(scan)) {
                                 if (format->elem && indent + format->tab > 0)
-					edj_user_printf(format, "result", "%*c", indent + format->tab, ' ');
+					edj_style_printf(format, "result", "%*c", indent + format->tab, ' ');
                                 jcprint(scan, indent + format->tab, &byelem);
 				if (format->elem)
-					edj_user_ch('\n');
+					edj_style_ch('\n');
 			}
 
 			/* If we didn't finish scanning a deferred array, then
@@ -117,7 +117,7 @@ static void jcprint(edj_t *json, int indent, edjformat_t *format)
 			 */
 			edj_break(scan);
                         if (indent > 0)
-                                edj_user_printf(format, "result", "%*s", indent, "");
+                                edj_style_printf(format, "result", "%*s", indent, "");
                 } else {
                         for (scan = edj_first(scan); scan && !edj_interrupt; scan = edj_next(scan)) {
                                 jcprint(scan, indent + format->tab, format);
@@ -125,31 +125,31 @@ static void jcprint(edj_t *json, int indent, edjformat_t *format)
 		}
 		if (scan)
 			edj_break(scan);
-		edj_user_ch(']');
+		edj_style_ch(']');
 		break;
 
 	  case EDJ_STRING:
 		str = edj_serialize(scan, format);
-		edj_user_printf(format, "result", "%s", str);
+		edj_style_printf(format, "result", "%s", str);
 		free(str);
 		break;
 
 	  case EDJ_NUMBER:
 		/* could be binary int or double, or it could be text */
 		if (scan->text[0] == '\0' && scan->text[1] == 'i')
-			edj_user_printf(format, "result", "%d", EDJ_INT(scan));
+			edj_style_printf(format, "result", "%d", EDJ_INT(scan));
 		else if (scan->text[0] == '\0' && scan->text[1] == 'd')
-			edj_user_printf(format, "result", "%.*g", format->digits, EDJ_DOUBLE(scan));
+			edj_style_printf(format, "result", "%.*g", format->digits, EDJ_DOUBLE(scan));
 		else
-			edj_user_printf(format, "result", "%s", scan->text);
+			edj_style_printf(format, "result", "%s", scan->text);
 		break;
 
 	  case EDJ_BOOLEAN:
-		edj_user_printf(format, "result", "%s", scan->text);
+		edj_style_printf(format, "result", "%s", scan->text);
 		break;
 
 	  case EDJ_NULL:
-		edj_user_printf(format, "result", "null");
+		edj_style_printf(format, "result", "null");
 		break;
 
 	  default:
@@ -164,9 +164,9 @@ static void jcprint(edj_t *json, int indent, edjformat_t *format)
 			json = json->next;
 	}
 	if (!edj_is_last(json))
-		edj_user_ch(',');
+		edj_style_ch(',');
 	if (format->pretty || format->elem)
-		edj_user_ch('\n');
+		edj_style_ch('\n');
 }
 
 /* Output each row of a table as a line containing a series of name=value pairs */
@@ -178,7 +178,7 @@ static void jcsh(edj_t *json, edjformat_t *format){
 	for (row = edj_first(json); row && !edj_interrupt; row = edj_next(row)) {
 		for (col = row->first; col; col = col->next) { /* object */
 			/* Output the prefix, name, and an = */
-			edj_user_printf(format, "result", "%s%s=", format->prefix, col->text);
+			edj_style_printf(format, "result", "%s%s=", format->prefix, col->text);
 
 			/* Get the value */
 			frees = NULL;
@@ -196,7 +196,7 @@ static void jcsh(edj_t *json, edjformat_t *format){
 
 			/* Output it, maybe with quotes */
 			if (*t)
-				edj_user_ch('\'');
+				edj_style_ch('\'');
 			for (; *s; s++) {
 				if ((unsigned char)*s < ' ' || *s == '\177')
 					; /* omit all control characters */
@@ -204,21 +204,21 @@ static void jcsh(edj_t *json, edjformat_t *format){
 					/* To output a ' we must end quoting,
 					 * output \' and start new quoting.
 					 */
-					edj_user_ch('\'');
-					edj_user_ch('\\');
-					edj_user_ch('\'');
-					edj_user_ch('\'');
+					edj_style_ch('\'');
+					edj_style_ch('\\');
+					edj_style_ch('\'');
+					edj_style_ch('\'');
 				} else if ((*s & 0x80) != 0 && format->ascii) {
 					char buf[13], *c;
 					s = (char *)edj_mbs_ascii(s, buf);
 					s--; /* because for-loop does s++ */
 					for (c = buf; *c; c++)
-						edj_user_ch(*c);
+						edj_style_ch(*c);
 				} else
-					edj_user_ch(*s);
+					edj_style_ch(*s);
 			}
 			if (*t)
-				edj_user_ch('\'');
+				edj_style_ch('\'');
 
 			/* If supposed to free it, do that */
 			if (frees)
@@ -226,9 +226,9 @@ static void jcsh(edj_t *json, edjformat_t *format){
 
 			/* If not the last, then output a space */
 			if (col->next) /* object */
-				edj_user_ch(' ');
+				edj_style_ch(' ');
 		}
-		edj_user_ch('\n');
+		edj_style_ch('\n');
 	}
 
 	/* If we stopped before the end of a deferred array, there could be
@@ -300,14 +300,14 @@ void edj_print(edj_t *json, edjformat_t *format)
 
 	/* Maybe output error messages embedded in "null" */
 	if (tweaked.errors && json->type == EDJ_NULL && *json->text) {
-		edj_user_printf(&tweaked, "error", "%s\n", json->text);
+		edj_style_printf(&tweaked, "error", "%s\n", json->text);
 		/* ... but continue to output "null" too */
 	}
 
 	/* Maybe output strings unadorned (and without adding a newline) */
 	if (tweaked.string && json->type == EDJ_STRING) {
 		size_t len;
-		edj_user_printf(&tweaked, "normal", "%s", json->text);
+		edj_style_printf(&tweaked, "normal", "%s", json->text);
 		len = strlen(json->text);
 		if (tweaked.fp == stdout && len > 0)
 			edj_print_incomplete_line = (len > 0 && json->text[len - 1] != '\n');
@@ -342,16 +342,16 @@ void edj_print(edj_t *json, edjformat_t *format)
 
 	/* Output it as JSON, possibly "pretty" */
 	if (tweaked.sh)
-		edj_user_printf(&tweaked, "result", "'"); /* set color too */
+		edj_style_printf(&tweaked, "result", "'"); /* set color too */
 	jcprint(json, 0, &tweaked);
 	if (tweaked.sh)
-		edj_user_printf(&tweaked, "result", "'"); /* set color too */
+		edj_style_printf(&tweaked, "result", "'"); /* set color too */
 
 	/* "Pretty" mode always ends with a newline, but for non-"pretty"
 	 * we want to add a newline now.
 	 */
 	if (!tweaked.pretty)
-		edj_user_printf(&tweaked, "normal", "\n");
+		edj_style_printf(&tweaked, "normal", "\n");
 	if (tweaked.fp == stdout)
 		edj_print_incomplete_line = 0;
 }

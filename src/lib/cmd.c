@@ -782,8 +782,8 @@ edjcmd_t *edj_cmd_parse(edjsrc_t *src)
 		if (result) {
 			jf = edj_file_containing(result->where, &lineno);
 			if (jf)
-				edj_user_printf(NULL, "error", "%s:%d: ", jf->filename, lineno);
-			edj_user_printf(NULL, "error", "%s\n", result->text);
+				edj_style_printf(NULL, "error", "%s:%d: ", jf->filename, lineno);
+			edj_style_printf(NULL, "error", "%s\n", result->text);
 			free(result);
 			edj_cmd_free(firstcmd);
 			return EDJ_CMD_ERROR;
@@ -882,11 +882,11 @@ edjcmdout_t *edj_cmd_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 			int lineno;
 			edjfile_t *jf = edj_file_containing(cmd->where, &lineno);
 			if (jf)
-				edj_user_printf(NULL, "debug", "%s:%d: ", jf->filename, lineno);
+				edj_style_printf(NULL, "debug", "%s:%d: ", jf->filename, lineno);
 			if (cmd->key)
-				edj_user_printf(NULL, "debug", "%s %s\n", cmd->name->name, cmd->key);
+				edj_style_printf(NULL, "debug", "%s %s\n", cmd->name->name, cmd->key);
 			else
-				edj_user_printf(NULL, "debug", "%s\n", cmd->name->name);
+				edj_style_printf(NULL, "debug", "%s\n", cmd->name->name);
 		}
 
 		/* Run the command */
@@ -1732,15 +1732,15 @@ static void describefn(edjfunc_t *f)
 
 	/* Output the comment, if any */
 	if (f->comment)
-		edj_user_printf(NULL, "comment", "// %s\n", f->comment);
+		edj_style_printf(NULL, "comment", "// %s\n", f->comment);
 
 	/* Output the function's signature, with syntax coloring.  The style
 	 * names for syntax coloring come from the "line" plugin, but if that
 	 * isn't loaded then everything will effectively be "normal".
 	 */
-	edj_user_printf(NULL, "command", "%s ", (f->jfoptions & EDJFUNC_COMMAND) ? "command" : "function");
-	edj_user_printf(NULL, "function", "%s", f->name);
-	edj_user_printf(NULL, "normal", "(");
+	edj_style_printf(NULL, "command", "%s ", (f->jfoptions & EDJFUNC_COMMAND) ? "command" : "function");
+	edj_style_printf(NULL, "function", "%s", f->name);
+	edj_style_printf(NULL, "normal", "(");
 	if (f->args) {
 		const char	*scan;
 		char	*phase;	/* "var" for arg name, or "type", or "normal" */
@@ -1760,38 +1760,38 @@ static void describefn(edjfunc_t *f)
 			default:    want = phase;
 			}
 			if (*want != *current) {
-				edj_user_printf(NULL, want, "%.1s", scan);
+				edj_style_printf(NULL, want, "%.1s", scan);
 				current = want;
 			} else
-				edj_user_ch(*scan);
+				edj_style_ch(*scan);
 		}
 	} else if (f->userparams) {
 		/* No declaration recorded, so infer from userparams object */
 		for (params = f->userparams->first; params; params = params->next) { /* undeferred */
-			edj_user_printf(NULL, "const", "%s", params->text);
+			edj_style_printf(NULL, "const", "%s", params->text);
 			if (params->next) /* undeferred */
-				edj_user_printf(NULL, "normal", ", ");
+				edj_style_printf(NULL, "normal", ", ");
 		}
 	}
-	edj_user_printf(NULL, "normal", ")");
+	edj_style_printf(NULL, "normal", ")");
 	if (f->returntype) {
-		edj_user_ch(':');
-		edj_user_printf(NULL, "type", "%s", f->returntype);
+		edj_style_ch(':');
+		edj_style_printf(NULL, "type", "%s", f->returntype);
 	}
-	edj_user_printf(NULL, "normal", "\n");
+	edj_style_printf(NULL, "normal", "\n");
 
 	/* Output any other details that we know about this function */
 	anydetails = 0;
 	if (f->fn) {
-		edj_user_printf(NULL, "normal", "%sbuiltin", anydetails ? ", " : "");
+		edj_style_printf(NULL, "normal", "%sbuiltin", anydetails ? ", " : "");
 		anydetails = 1;
 	}
 	if (f->agfn) {
-		edj_user_printf(NULL, "normal", "%saggregate", anydetails ? ", " : "");
+		edj_style_printf(NULL, "normal", "%saggregate", anydetails ? ", " : "");
 		anydetails = 1;
 	}
 	if (f->pluginname) {
-		edj_user_printf(NULL, "normal", "%splugin %s", anydetails ? ", " : "", f->pluginname);
+		edj_style_printf(NULL, "normal", "%splugin %s", anydetails ? ", " : "", f->pluginname);
 		anydetails = 1;
 	}
 
@@ -1806,11 +1806,11 @@ static void describefn(edjfunc_t *f)
 	file = elem ? edj_by_key(elem, "file") : NULL;
 	line = elem ? edj_by_key(elem, "line") : NULL;
 	if (file && file->type == EDJ_STRING && line && line->type == EDJ_NUMBER) {
-		edj_user_printf(NULL, "normal", "%s%s:%d", anydetails ? ", " : "", file->text, edj_int(line));
+		edj_style_printf(NULL, "normal", "%s%s:%d", anydetails ? ", " : "", file->text, edj_int(line));
 		anydetails = 1;
 	}
 	if (anydetails)
-		edj_user_ch('\n');
+		edj_style_ch('\n');
 }
 
 /* This parses both "function" (flags=0) and "command" (flags=EDJFUNC_COMMAND)
@@ -2513,7 +2513,7 @@ static edjcmdout_t *explain_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 
 	/* If we have an expr for the default table, output it */
 	if (expr)
-		edj_user_printf(NULL, "normal", "%s\n", expr);
+		edj_style_printf(NULL, "normal", "%s\n", expr);
 
 	/* Clean up */
 	if (columns)
@@ -2655,9 +2655,9 @@ static edjcmdout_t *file_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 	elem = edj_by_index(files, current);
 	files = edj_by_key(elem, "filename");
 	if (!files || files->type != EDJ_STRING)
-		edj_user_printf(NULL, "normal", "%s\n", "(no files)");
+		edj_style_printf(NULL, "normal", "%s\n", "(no files)");
 	else
-		edj_user_printf(NULL, "normal", "%s\n", files->text);
+		edj_style_printf(NULL, "normal", "%s\n", files->text);
 	edj_break(files);
 	edj_break(elem);
 
@@ -2901,12 +2901,12 @@ static edjcmdout_t *print_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 	lastchar = '\n';
 	for (scan = edj_first(list); scan; scan = edj_next(scan)) {
 		if (scan->type == EDJ_STRING) {
-			edj_user_printf(NULL, "normal", "%s", scan->text, stdout);
+			edj_style_printf(NULL, "normal", "%s", scan->text, stdout);
 			if (*scan->text)
 				lastchar = scan->text[strlen(scan->text) - 1];
 		} else {
 			char *tmp = edj_serialize(scan, NULL);
-			edj_user_printf(NULL, "normal", "%s", tmp);
+			edj_style_printf(NULL, "normal", "%s", tmp);
 			free(tmp);
 			lastchar = 'x'; /* Never empty, never '\n' */
 		}
@@ -3129,7 +3129,7 @@ static edjcmdout_t *calc_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 		/* Give the user interface a chance to save the result.  If
 		 * it doesn't want to do that, then free it.
 		 */
-		if (!edj_user_result(result))
+		if (!edj_style_result(result))
 			edj_free(result);
 	} else {
 		/* For assignment, a copy of the result is already saved to
@@ -3168,7 +3168,7 @@ static edjcmdout_t *fncall_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 	/* Give the user interface a chance to save the result.  If
 	 * it doesn't want to do that, then free it.
 	 */
-	if (!edj_user_result(result))
+	if (!edj_style_result(result))
 		edj_free(result);
 
 	return NULL;

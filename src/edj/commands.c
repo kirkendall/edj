@@ -28,8 +28,8 @@ static edjcmdout_t *version_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 	/* Share the version and copyright */
 	tweaked = edj_format_default;
 	tweaked.fp = NULL;
-	edj_user_printf(&tweaked, "normal", "edj %s copyright 2027 by Steve Kirkendall.  Freely redistributable\n", EDJ_VERSION);
-	edj_user_printf(&tweaked, "normal", "under the terms of the GNU General Public License version 3.0 or later.\n");
+	edj_style_printf(&tweaked, "normal", "edj %s copyright 2027 by Steve Kirkendall.  Freely redistributable\n", EDJ_VERSION);
+	edj_style_printf(&tweaked, "normal", "under the terms of the GNU General Public License version 3.0 or later.\n");
 	return NULL;
 }
 
@@ -65,14 +65,14 @@ static edjcmdout_t *hint_run(edjcmd_t *cmd, edjcontext_t **refcontext)
 	/* Share the hints */
 	tweaked = edj_format_default;
 	tweaked.fp = NULL;
-	edj_user_printf(&tweaked, "normal", "edj is a JSON tool with a query language that resembles JavaScript and SQL.\n");
-	edj_user_printf(&tweaked, "normal", "\nSome good commands: %s%s%s\n", help ? "help, " : "", "set, explain, file, function, plugin, import", line ? ", edit":"");
-	edj_user_printf(&tweaked, "normal", "Some good functions: %s%s%s\n", "common(), diff(), gap(), grep(), find()", xml ? ", toXML()" : "", curl ? ", curlGet()":"");
-	edj_user_printf(&tweaked, "normal", "Some good operators: %s\n", "in, like, select, values, #, #=, @");
-	edj_user_printf(&tweaked, "normal", "%s exits. To disable this message, invoke with %s\n", "<Ctrl-D>", "-Snofirsthint");
+	edj_style_printf(&tweaked, "normal", "edj is a JSON tool with a query language that resembles JavaScript and SQL.\n");
+	edj_style_printf(&tweaked, "normal", "\nSome good commands: %s%s%s\n", help ? "help, " : "", "set, explain, file, function, plugin, import", line ? ", edit":"");
+	edj_style_printf(&tweaked, "normal", "Some good functions: %s%s%s\n", "common(), diff(), gap(), grep(), find()", xml ? ", toXML()" : "", curl ? ", curlGet()":"");
+	edj_style_printf(&tweaked, "normal", "Some good operators: %s\n", "in, like, select, values, #, #=, @");
+	edj_style_printf(&tweaked, "normal", "%s exits. To disable this message, invoke with %s\n", "<Ctrl-D>", "-Snofirsthint");
 	if (help && line)
-		edj_user_printf(&tweaked, "normal", "  Run \"%s\" for more keystrokes.", "help fineline");
-	edj_user_ch('\n');
+		edj_style_printf(&tweaked, "normal", "  Run \"%s\" for more keystrokes.", "help fineline");
+	edj_style_ch('\n');
 	return NULL;
 }
 
