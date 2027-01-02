@@ -99,6 +99,14 @@
           "extended" because that's closer to JavaScript.
           However, "basic" is closer to what the <b>grep</b> and <b>vi</b>
           programs use so you may be more familiar with that.
+      <li>Regular expressions do <em>NOT</em> support the backslash codes
+          that strings do, such as \t for a tab character.
+      <li>Some implementations support other uses of backslash-letter
+          combinations such as
+          <tt>\d</tt> to match any single digit or
+          <tt>\s</tt> for any whitespace character,
+          but that is non-standard;
+          <tt>[[:digit:]]</tt> or <tt>[[:space:]]</tt> is preferred.
     </ul>
 
     <details open>
@@ -114,17 +122,19 @@
       </div>
 
       <div class="example">
-	<kbd>"food" like /foo/</kbd>
+	<kbd>"Food" like /foo/i</kbd>
 	<samp>true</samp>
         This returns <tt>true</tt> because "food" does contain f-o-o.
+        The "i" after the regular expression makes it case-insensitive.
       </div>
 
       <div class="example">
 	<kbd>"food" like /^foo$/</kbd>
 	<samp>false</samp>
-        This returns <tt>false</tt> because the <tt>$</tt> means the target
-        string isn't allowed to have any text after the matching text, but
-        "food" has a "d" after the matching text.  No good.
+        This returns <tt>false</tt> because the <tt>^</tt> and <tt>$</tt> mean
+        the target string isn't allowed to have any extra text before or after
+        the matching text, but "food" has a "d" after the matching text.
+        No good.
       </div>
 
     </details>
@@ -141,7 +151,7 @@
             is stored.
             When evaluating an expression, if a regular expression is used
             where it is expected (the LIKE operator or <tt>replace()</tt>
-            function, basically) then the regular expression is seen and
+            function, for example) then the regular expression is seen and
             used; in any other context, the regular expression is just
             <tt>null</tt>.
 
